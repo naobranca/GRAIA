@@ -1,0 +1,7 @@
+PROMPT FUTURO — Inserir Evidências Reais de Operação no Portfólio
+CONTEXTO: A IAra já está operando na VPS do etnias.site. Preciso atualizar a pasta de portfólio (`IARA-PORTFOLIO-LEGADO/`) com provas reais de funcionamento para publicar no GitHub e no meu portfólio pessoal.
+TAREFA:
+1. Criar a pasta `docs/` dentro de `IARA-PORTFOLIO-LEGADO/`.
+2. Mover para essa pasta os prints de tela (screenshots) e GIFs que eu vou fornecer (ex: print do terminal aprovando uma peça, print do dashboard de métricas, print do log de publicação).
+3. Criar um novo arquivo `RESULTS.md` com um relatório real de operação contendo: Data de início da operação na VPS; Quantidade de peças que passaram pelo fluxo; Métricas reais; Os 3 maiores desafios encontrados na implantação.
+4. Atualizar o `README.md` adicionando uma seção '## 9. Prova de Operação (Em Produção)' linkando para o `RESULTS.md` e exibindo as imagens da pasta `docs/`.

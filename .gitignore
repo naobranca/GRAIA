@@ -1,0 +1,82 @@
+# --- segredos: nunca versionar -------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+credentials/
+secrets/
+*.pem
+*.key
+id_rsa*
+token*.json
+state.db
+state.db-journal
+state.db-wal
+
+# --- dados locais da IAra (ficam em ~/.hermes/iara-data) ------------------
+iara-data/
+aprovacoes.json
+publicacoes.json
+metricas.json
+calendario.json
+biblioteca.json
+config.json
+
+# --- artefatos de modelo / voz clonada -----------------------------------
+*.safetensors
+*.pth
+*.ckpt
+*.onnx
+voices/
+models/
+
+# --- empacotamento: o kit nao entra no repositorio ------------------------
+*.tar.gz
+*.tgz
+*.zip
+dist/
+build/
+*.egg-info/
+
+# --- lixo de Python ------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# --- logs, temporarios, lixo de SO ---------------------------------------
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- editores ------------------------------------------------------------
+.idea/
+.vscode/
+*.code-workspace
+
+# --- tickets do protocolo PEF: ficam locais, citam paths e e-mail ---------
+tickets/
+
+# --- sanitizacao de seguranca (06/12/2026): anexos sigilosos e backups ----
+# mapeamento de endpoints/credenciais e material de backup nunca entram aqui
+*sigiloso*
+*anexo-credenciais*
+*endpoints-credenciais*
+*.bundle
+*.dump
+
+# --- atencao: NAO ignorar ------------------------------------------------
+# LEGADO-IARA-COMPLETO.pdf, *.md, CHECKSUMS e o conteudo de tests/ SAO
+# versionados de proposito: sao a entrega, nao lixo.

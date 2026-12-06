@@ -1,0 +1,732 @@
+==========================================================================
+RELATORIO DO FLUXO IARA - VERSAO COMPLETA (17 ITENS)
+Origem, inventario, decisao de escopo, plano de transplante e de desmonte
+Data .... 16/11/2026, medido das 18:37 as 18:52 (horario local)
+Autor ... I.T.A. - Inteligencia de Triagem Agentica
+Base .... RELATORIO-FLUXO-IARA-2026-11-16.txt (itens 1 a 10 ja entregues)
+          + este documento, que fecha os 10 itens que faltavam
+Regra ... nada foi apagado, nada foi publicado, nenhum token foi impresso
+==========================================================================
+
+COMO CADA LINHA FOI MEDIDA
+--------------------------------------------------------------------------
+ls, du, df, find, tar, gzip -t, md5sum, sqlite3 PRAGMA integrity_check,
+composio connections list, composio execute INSTAGRAM_GET_USER_INFO,
+curl http://127.0.0.1:3000/health, decodificacao do campo exp dos JWT
+(leitura do payload, valor da chave nunca lido nem exibido), --help dos
+8 scripts do fluxo, grep de referencia cruzada dentro das 18 skills.
+Onde nao houve medicao, esta escrito NAO MEDIDO.
+
+
+==========================================================================
+ITEM 1 - DECISAO DE ESCOPO
+==========================================================================
+
+1.1 O que a decisao muda, em uma linha cada
+  a) etnias.site continua?    -> decide se design kit, PDFs, aula e a skill
+                                 iara-design-etnias sobrevivem ao desmonte
+  b) PLUMA com governanca?    -> decide se as 10 skills sao transplantadas
+                                 ou se o PLUMA segue publicando sem registro
+  c) LinkedIn agora?          -> decide se entra trabalho novo (conta
+                                 Composio + skill de publicacao) no escopo
+  d) Banco de PDFs com quem?  -> decide para onde vao 50 MB e 7 PDFs, e se
+                                 entram num indice/RAG
+
+1.2 Recomendacao do I.T.A., com o motivo medido
+
+ (a) ETNIAS.SITE CONTINUA: SIM - mas o SITE, nao o FLUXO.
+     Medido: o fluxo nunca operou (14 JSON vazios, zero cron, nenhum canal
+     ligado ao profile, 9 sessoes). O que tem valor e externo ao fluxo:
+     design kit etnias (9,4 MB), banco de 7 PDFs (50 MB), aula em video
+     (52 MB), referencia de voz do Karuan (4,4 MB).
+     Separar as duas coisas e o que permite desmontar sem perder o site.
+     Se a resposta for NAO: o kit vai para Hermes/Arquivo, o banco vai
+     junto, e a skill iara-design-etnias pode ser apagada.
+
+ (b) PLUMA COM GOVERNANCA EDITORIAL: SIM - enxuta, 5 skills em uso.
+     Medido: hoje o PLUMA produz e publica, mas nao existe NENHUM registro
+     de quem aprovou, com que hash e em que URL a peca subiu. A trava
+     FASE 1 ("nada publica sem OK dela") e verbal, nao auditavel.
+     Uso diario real: aprovacao, log-publicacao, metrica, calendario,
+     revisao. As outras 5 (relatorio, biblioteca, solicitacao, adapter,
+     triagem) sao estrutura que faz as 5 primeiras funcionarem.
+     Se a resposta for NAO: nada e transplantado e o desmonte fica bloqueado
+     no passo 2 (nao ha para onde exportar).
+
+ (c) LINKEDIN AGORA: NAO.
+     Medido hoje: 0 conta conectada no Composio para linkedin (o toolkit
+     existe no catalogo, 1596 toolkits, mas sem conexao), 0 skill de
+     publicacao, 0 script. As 2 mencoes nas skills da IAra sao campo de
+     texto "canal" no log, nao integracao.
+     LinkedIn e obra nova, nao heranca da IAra. Deixar fora do escopo de
+     hoje e a decisao que economiza trabalho e nao bloqueia nada.
+
+ (d) BANCO DE PDFs: FICA COM O ETNIAS (nao com o PLUMA).
+     Medido: os 7 PDFs sao de cultura, lingua, direito territorial, registro
+     civil, seguranca na internet e material didatico indigena. Zero
+     relacao com brecho. O PLUMA herdaria 50 MB fora do escopo e um tema
+     que nao e o dele.
+     O metodo (acervo indexado por tema, com fonte) ja vive na skill
+     research/acervo-de-referencias-por-tema, que cita o banco hoje. O
+     metodo nao morre com o fluxo.
+     Se a resposta for PLUMA: e possivel, mas exige reescrever o indice
+     para tema de moda circular - e trabalho novo, nao transplante.
+
+1.3 Caminho que a combinacao recomendada produz
+  a=sim, b=sim, c=nao, d=Etnias
+  -> TRANSPLANTAR as 10 skills para o PLUMA, preservar kit + PDFs + aula
+     fora do fluxo, desmontar profile iara e iara-data depois dos testes,
+     LinkedIn fora do escopo.
+  Ganho de disco medido: 73 MB (profile) + 50 MB (iara-data) = 123 MB,
+  menos o que for preservado (kit 9,4 MB + PDFs 50 MB, se ficarem no lugar
+  nada e movido). Disco hoje: 8,1 GB livres de 36 GB (77% usado).
+
+
+==========================================================================
+ITEM 2 - ESTADO DAS CONEXOES EXTERNAS
+==========================================================================
+Formato: canal -> skill -> credencial -> testado
+
+INSTAGRAM (publicar e ler)
+  skill ..... pluma-pexinxavel (producao) + integrations/canais-de-venda-
+              pexinxavel (publicacao via Composio)
+  credencial  Composio OAuth2, conta instagram_oiled-cinch, status ACTIVE
+  testado ... SIM, hoje 16/11 18:47. INSTAGRAM_GET_USER_INFO devolveu
+              successful=true, username=pexinxavel, account_type=
+              MEDIA_CREATOR, 301 seguidores, 108 posts.
+              (o account_type era BUSINESS em 29/09; mudou no provedor)
+
+INSTAGRAM (API Meta direta, rota alternativa)
+  skill ..... nenhuma usa hoje
+  credencial  ~/.hermes/credentials/meta-etnias.json existe com 5 campos e
+              TODOS VAZIOS: app_id, app_secret, access_token,
+              ig_business_id, page_id
+  testado ... NAO. Arquivo presente nao e credencial utilizavel.
+
+LINKEDIN
+  skill ..... nenhuma
+  credencial  nenhuma. Composio tem toolkit linkedin e linkedin_ads no
+              catalogo (1596 toolkits medidos) e ZERO conta conectada
+  testado ... NAO. Canal inexistente na pratica.
+
+YOUTUBE (publicar)
+  skill ..... nenhuma
+  credencial  nenhuma API key de YouTube. A GOOGLE_API_KEY do .env e do
+              Gemini (vision auxiliar), nao do YouTube Data API
+  testado ... NAO. Publicacao no YouTube e manual hoje.
+
+YOUTUBE (baixar transcricao e resumir)
+  skill ..... media/youtube-content
+  credencial  nenhuma (usa yt-dlp local)
+  testado ... NAO MEDIDO hoje
+
+TIKTOK
+  skill ..... pluma-pexinxavel (pluma-reel.py exporta 9:16) e pluma-video
+  credencial  conta no app; sem API
+  testado ... manual. Publicacao e upload a mao.
+
+WHATSAPP (canal oficial de entrega)
+  skill ..... enviar-whats.py + gateway QR
+  credencial  sessao em ~/.hermes/whatsapp/session
+  testado ... SIM, hoje: /health = {"status":"connected",
+              "uptime":5150s,"session":".../whatsapp/session"}
+
+NUVEMSHOP (site Coletivo 110)
+  skill ..... nuvemshop-painel-automacao + MCP admin-mcp.nuvemshop.com.br
+  credencial  token MCP; ultimo teste registrado 29/09 devolveu
+              invalid_token
+  testado ... NAO (estado de 29/09; nao re-testado hoje)
+
+ENJOEI
+  skill ..... enjoei-painel-automacao (painel via CDP)
+  credencial  login no painel pelo navegador
+  testado ... manual, por sessao de navegador
+
+SHOPEE
+  skill ..... nenhuma de publicacao
+  credencial  nenhuma
+  testado ... NAO
+
+Resumo do item: 1 canal testado e ativo hoje (Instagram via Composio),
+1 canal de entrega ativo (WhatsApp), 1 credencial fantasma (meta-etnias.json
+vazio), 1 canal inexistente (LinkedIn), 1 canal so de leitura (YouTube
+download), 2 canais manuais (TikTok, Enjoei), 2 canais com pendencia
+(Nuvemshop token, Shopee sem skill).
+
+
+==========================================================================
+ITEM 3 - MAPA DE DEPENDENCIAS
+==========================================================================
+Formato: skill -> depende de -> e dependencia de
+Contagem medida por grep de nome de skill dentro de cada pasta.
+
+ 1. iara-adapter
+    depende de ... iara-institucional (7 refs; opcional por desenho: se
+                   falta, responde institucional_ausente e NAO derruba)
+                   + ~/.hermes/iara-data/config.json
+    e dependencia de  aprovacao, log-publicacao, metrica, calendario,
+                      biblioteca, solicitacao  (5 a 6 refs cada)
+
+ 2. iara-triagem-setorial
+    depende de ... nenhuma skill (le o mapa) + iara-design-etnias (1 ref)
+    e dependencia de  todos os pedidos: e a porta de entrada
+
+ 3. iara-solicitacao
+    depende de ... adapter (1) + aprovacao (1)
+    e dependencia de  calendario (pedido aceito vira pauta)
+
+ 4. iara-calendario
+    depende de ... adapter (3) + log-publicacao (2)
+    e dependencia de  biblioteca (1), aprovacao (1), relatorio (1)
+
+ 5. iara-aprovacao
+    depende de ... adapter (4) + iara-institucional (2)
+    e dependencia de  log-publicacao, calendario, biblioteca, revisao,
+                      solicitacao
+
+ 6. iara-revisao
+    depende de ... iara-institucional (5 refs - a MAIOR dependencia de uma
+                   skill nao transplantada) + iara-pesquisa (1)
+    e dependencia de  misto (2), relatorio (1)
+    ATENCAO: e a unica das 10 que depende de verdade de skill do etnias
+
+ 7. iara-log-publicacao
+    depende de ... adapter (5) + aprovacao (1, conferencia de hash)
+    e dependencia de  metrica (por publicacao_id), relatorio, calendario
+
+ 8. iara-metrica
+    depende de ... adapter (2)
+    e dependencia de  relatorio (1)
+
+ 9. iara-relatorio
+    depende de ... metrica, log-publicacao, calendario, revisao (1 ref cada)
+    e dependencia de  ninguem (folha do fluxo)
+
+10. iara-biblioteca
+    depende de ... adapter (2) + aprovacao (2)
+    e dependencia de  misto (2), calendario (1)
+
+Cadeia critica (a ordem em que um erro se propaga):
+  adapter -> aprovacao -> log-publicacao -> metrica -> relatorio
+  adapter -> calendario -> (solicitacao, biblioteca)
+  revisao (independente da cadeia, mas precisa de substituto institucional)
+
+Consequencia pratica: transplantar adapter primeiro e provar antes de
+qualquer outra. Se adapter quebra, 6 skills quebram juntas.
+
+
+==========================================================================
+ITEM 4 - INVENTARIO DE CREDENCIAIS
+==========================================================================
+Formato: arquivo -> status -> expira em -> onde usa
+Nenhum valor de chave foi impresso. O campo exp foi lido do payload do JWT.
+
+~/.hermes/.env (0600, 985 B, 14 chaves)
+  SUPABASE_URL ................ preenchido  exp: n/a (URL)
+  SUPABASE_SERVICE_ROLE_KEY ... preenchido  exp: 2036-10-24 10:57 (JWT,
+                                emissor supabase)  usa em: MCP traqr-memory,
+                                scripts Supabase, adapter no modo supabase
+  SUPABASE_ACCESS_TOKEN ....... preenchido  exp: nao e JWT (token de
+                                Management API, sem data legivel)
+  OPENROUTER_API_KEY .......... preenchido  exp: n/a   usa em: fallback de modelo
+  GOOGLE_API_KEY .............. preenchido  exp: n/a   usa em: Gemini (vision)
+  DEEPSEEK_API_KEY ............ preenchido  exp: n/a   usa em: modelo padrao
+  WHATSAPP_* (6 chaves) ....... preenchido  exp: n/a   usa em: gateway/bridge
+  GOOGLE_SHEETS_CREDENTIALS_PATH preenchido exp: n/a   usa em: Sheets
+
+~/.hermes/credentials/
+  meta-etnias.json ............ VAZIO (5 campos, todos "")  exp: n/a
+                                usa em: nada hoje (rota Meta direta do IG)
+  gmail.env, gmail-anaobranca.env, gmail-pexinxavel.env
+  ............................ preenchido (64 B cada)  exp: senha de app
+                                Gmail, sem data; revogavel na conta Google
+  mercadopago.env ............ preenchido (121 B)  exp: token MP, sem data
+                                legivel  usa em: mercadopago-integration-arara
+
+~/.composio/user_data.json (0600)
+  api_key Composio ........... preenchido  exp: n/a  usa em: toda chamada
+                                Composio (Instagram, Gmail, Sheets)
+  org_id ok_tgc1U9kponLU ..... preenchido
+  NAO e JWT: nao tem data de expiracao legivel. Revogar = dashboard.
+
+~/.hermes/profiles/*/auth.json (0600)
+  providers ................. lista VAZIA em todos os 5 profiles (arara,
+                              pluma, impl, semea, iara): a chave vive no
+                              auth.json como credential_pool, nao em .env
+  estado ................... valido; nenhuma data legivel
+
+~/.hermes/profiles/iara/.env (0600, 218 B)
+  DEEPSEEK_API_KEY ........... preenchido
+  Nenhuma credencial de canal. Prova de que o profile nunca teve canal.
+
+LACUNAS MEDIDAS
+  - nao existe token de LinkedIn, YouTube Data API, Shopee ou Nuvemshop valido
+  - meta-etnias.json e um arquivo morto: manter da a falsa impressao de que
+    a rota Meta direta existe
+  - nenhuma credencial tem rotina de rotacao; a unica com data certa e a
+    service_role do Supabase (2036)
+
+
+==========================================================================
+ITEM 5 - PLANO DE TESTE POR SKILL
+==========================================================================
+Um caso real por skill, com comando e criterio. Todos em pasta de teste
+(governanca/teste) e limpos com --limpar depois. Nada publica, nada sai
+para fora. Todos os --help ja foram executados hoje e respondem (8 de 8).
+
+ 1. pluma-adapter (base de tudo)
+    caso ..... estado() em modo local
+    comando .. python3 ~/Hermes/Pexinxavel/P.L.U.M.A/skills/pluma-adapter/
+               scripts/pluma_adapter.py   (ou import + estado() em python)
+    criterio . devolve storage=local, caminho de dados do PLUMA e linhas
+               zeradas; NAO cria ~/.hermes/iara-data; nao importa socket,
+               urllib, requests
+
+ 2. pluma-triagem-setorial (mapa dos 8 setores)
+    caso ..... rotear 3 pedidos: "foto da peca PXX-041", "taxa de 20% sobre
+               R$ 180", "post do drop de sexta"
+    criterio . devolve setor entre os 8, skill de destino do brecho, sem
+               citar setor nem skill do etnias; nunca inventa setor
+
+ 3. pluma-solicitacao
+    caso ..... criar pedido de arte para a peca PXX-007 e listar
+    criterio . grava em Data/governanca/solicitacoes.json, gera id, aparece
+               no listar, status inicial = aberto
+
+ 4. pluma-calendario
+    caso ..... registrar pauta "reel PXX-007" para 2026-11-20 e tentar
+               avancar rascunho -> publicado (pulo de etapa)
+    criterio . o registro passa; o pulo devolve ErroDeValidacao com a lista
+               do que era permitido (exit 2). Uma transicao por vez.
+
+ 5. pluma-aprovacao
+    caso ..... solicitar e aprovar com hash md5 real de uma imagem, e tentar
+               aprovar sem nome de aprovador
+    criterio . aprovado=true so com nome + hash de 32+ chars; sem nome
+               recusa; "eu"/"teste" so com --teste
+
+ 6. pluma-revisao
+    caso ..... parecer sobre o texto de uma legenda real do brecho, tipo=card,
+               brand-pack do brecho
+    criterio . 5 eixos preenchidos, nenhum "institucional_ausente" pendente,
+               e o bloqueio institucional lendo a peca do brecho (nao do etnias)
+
+ 7. pluma-log-publicacao
+    caso ..... registrar publicacao de PXX-007 no Instagram com URL e hash
+               aprovado, e tentar registrar com hash divergente
+    criterio . o casado grava; o divergente devolve IntegridadePublicacao
+               (hash) e exit 5
+
+ 8. pluma-metrica
+    caso ..... D+1 e D+7 do post acima, com alcance/curtidas inteiros
+    criterio . grava dia=1 e dia=7, origem=manual, aguardando_coleta_real
+               =true; dia="1" texto e convertido (pitfall conhecido)
+
+ 9. pluma-relatorio
+    caso ..... relatorio do periodo 2026-11 com o que foi gravado acima
+    criterio . fecha por canal e por periodo, usando so dado gravado; com
+               zero dado devolve relatorio vazio, nao inventa numero
+
+10. pluma-biblioteca
+    caso ..... registrar PXX-007 tipo=peca com caminho de referencia da foto
+    criterio . guarda texto do caminho, recusa metadado com chave de binario
+               (base64/conteudo/blob), nao copia arquivo, nao calcula hash
+
+Criterio de aceite do conjunto (os 5 que bloqueiam o desmonte):
+  1. nenhuma skill transplantada aponta para ~/.hermes/iara-data
+  2. nenhuma skill transplantada cita iara-institucional / iara-pesquisa
+  3. adapter roda com env -u PYTHONPATH e sem rede
+  4. os 10 casos acima passam com exit code esperado
+  5. a pasta de dados do etnias continua intocada (md5 antes e depois)
+
+
+==========================================================================
+ITEM 6 - PLANO DE ROLLBACK
+==========================================================================
+Backup FEITO e VERIFICADO hoje 16/11/2026 18:39.
+Pasta: ~/Hermes/backup-pluma-2026-11-16/
+
+  profile-pluma.tar.gz .......... 17 MB  (profile sem bin/, cache/,
+                                   models_dev_cache.json, *.lock)
+  skills-pluma-globais.tar.gz ... 221 KB (7 pastas pluma-* = 19 SKILL.md)
+  pluma-data.tar.gz ............. 2,2 MB (Hermes/Pexinxavel/P.L.U.M.A)
+  iara-skills-origem.tar.gz ..... 96 KB  (18 iara-* + iara-design-etnias)
+  CHECKSUMS.md5 ................. md5 dos 4 arquivos
+
+Provas de integridade ja executadas:
+  gzip -t nos 4 arquivos ................ OK
+  md5sum conferido no ato da criacao .... OK
+  state.db extraido do tar + PRAGMA integrity_check ... "ok"
+  contagem dentro do tar: 382 mensagens, 14 sessoes
+  e80e93d8cf7a820fd8349d0e10f8e311  iara-skills-origem.tar.gz
+  ab778cba7a0b6323c34be4b58b499a13  pluma-data.tar.gz
+  b0fdd5da83fe7e903513528672ed0bb8  profile-pluma.tar.gz
+  47230ec3053d27cc42b84bae9f152863  skills-pluma-globais.tar.gz
+
+Ponto de restauracao e comando de volta:
+  # skills globais do PLUMA
+  tar -xzf ~/Hermes/backup-pluma-2026-11-16/skills-pluma-globais.tar.gz -C ~
+  # dados do PLUMA
+  tar -xzf ~/Hermes/backup-pluma-2026-11-16/pluma-data.tar.gz -C ~
+  # profile inteiro (para o caso de config quebrada)
+  tar -xzf ~/Hermes/backup-pluma-2026-11-16/profile-pluma.tar.gz -C ~
+
+Criterios de ABORTAR e restaurar (qualquer um basta):
+  - adapter transplantado grava em ~/.hermes/iara-data por engano
+  - qualquer uma das 10 skills lê ou cita skill do etnias depois do ajuste
+  - um teste do item 5 falha e nao e corrigido em duas tentativas
+  - o profile pluma deixa de responder (hermes -p pluma -z "ping" sem resposta)
+  - md5 de qualquer arquivo de ~/.hermes/iara-data muda durante o transplante
+    (prova de que o original foi tocado)
+  - gateway WhatsApp cai durante a janela (fora do escopo do transplante)
+
+Regra de ouro: o transplante e COPIA. O original so sai no passo 7, e so
+depois de o item 5 passar inteiro.
+
+
+==========================================================================
+ITEM 7 - COMANDOS EXATOS POR PASSO DO DESMONTE
+==========================================================================
+NADA AQUI FOI EXECUTADO. Cada bloco e para rodar na ordem, conferindo o
+resultado antes de ir ao proximo.
+
+PASSO 0 - Provar que o backup existe e abre
+  cd ~/Hermes/backup-pluma-2026-11-16 && md5sum -c CHECKSUMS.md5
+  Esperado: 4 linhas "OK".
+
+PASSO 1 - Preservar o que tem valor (nada e apagado aqui)
+  mkdir -p ~/Hermes/Acervo-Etnias-2026-11-16
+  cp -a ~/.hermes/iara-data/IARA-banco-de-dados ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/.hermes/iara-data/iara-mapa-mental.html ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/.hermes/iara-data/pesquisa-banco-dados-iara.md ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/.hermes/iara-data/pesquisa-banco-dados-iara.docx ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/.hermes/profiles/iara/design-kit ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/Hermes/Relatorios/iara-aula-2026-11-08 ~/Hermes/Acervo-Etnias-2026-11-16/
+  cp -a ~/tmp-etnias/ref-karuan.wav ~/Hermes/Acervo-Etnias-2026-11-16/
+  Prova: md5sum de origem e destino dos 7 PDFs tem de bater
+  cd ~/.hermes/iara-data/IARA-banco-de-dados && find . -name "*.pdf" -exec md5sum {} \; | sort -k2 > /tmp/pdf-orig.md5
+  cd ~/Hermes/Acervo-Etnias-2026-11-16/IARA-banco-de-dados && md5sum -c /tmp/pdf-orig.md5
+
+PASSO 2 - Transplante das 10 skills (ver ITEM 10 para a ordem)
+  Nao e comando de uma linha: e copia + reescrita + teste. Detalhado no
+  item 10. Nada e apagado no original.
+
+PASSO 3 - Desligar o atalho
+  ls -la ~/.local/bin/iara                 # provar que existe antes
+  mv ~/.local/bin/iara ~/Hermes/backup-pluma-2026-11-16/iara.wrapper.off
+  Prova: which iara  -> "not found"
+
+PASSO 4 - Apagar as skills do etnias (SO se a resposta (a) for NAO)
+  Se a resposta (a) for SIM, este passo NAO roda: as skills ficam
+  arquivadas. Se for NAO:
+  mv ~/.hermes/skills/iara-* ~/Hermes/backup-pluma-2026-11-16/skills-arquivadas/
+  mv ~/.hermes/skills/creative/iara-design-etnias ~/Hermes/backup-pluma-2026-11-16/skills-arquivadas/
+  Prova: ls -d ~/.hermes/skills/iara-* 2>/dev/null | wc -l  -> 0
+
+PASSO 5 - Apagar profile e dados (ultimo, e irreversivel)
+  hermes profile list                       # provar que iara aparece
+  du -sh ~/.hermes/profiles/iara ~/.hermes/iara-data   # provar o tamanho
+  rm -rf ~/.hermes/profiles/iara
+  rm -rf ~/.hermes/iara-data
+  Prova: hermes profile list | grep -c iara  -> 0
+         du -sh ~/.hermes/iara-data  -> "No such file or directory"
+         df -h /home  -> ~123 MB mais livre
+
+PASSO 6 - Limpar as referencias mortas
+  grep -rln "iara-data\|iara-design-etnias\|profiles/iara" ~/.hermes/skills ~/.hermes/scripts
+  Arquivos medidos que citam hoje (7 skills, duas delas em 2 arquivos,
+  + 2 scripts):
+    platform/chromebook-linux (SKILL.md + references/abrir-html-local-e-provar-render.md)
+    research/acervo-de-referencias-por-tema/SKILL.md
+    creative/html-interativo-standalone/SKILL.md
+    atualizacao-arquitetura-agentes (SKILL.md + references/aula-iara-estrutura.md)
+    peca-a-peca/artes-e-posts-criativos/SKILL.md
+    integrations/nuvemshop-painel-automacao/SKILL.md
+    hermes/roteamento-entre-profiles/SKILL.md
+    ~/.hermes/scripts/gerar-docx-assuntos-iara.py
+    ~/.hermes/scripts/gerar-docx-banco-iara.py
+  Ajuste: trocar caminho pelo novo (~/Hermes/Acervo-Etnias-2026-11-16/...) ou
+  remover a citacao. Scripts: mover para o acervo, nao apagar.
+  Prova: grep -rln "iara-data" ~/.hermes/skills | wc -l  -> 0
+
+PASSO 7 - Vistoria final
+  hermes profile list
+  hermes skills list | grep -c iara-          # esperado 0
+  ls ~/.local/bin | grep -c "^iara$"          # esperado 0
+  grep -rl "iara-data" ~/.hermes/skills ~/.hermes/scripts | wc -l   # 0
+  curl -s http://127.0.0.1:3000/health        # gateway segue connected
+  hermes -p pluma -z "ping"                   # PLUMA responde
+  du -sh ~/.hermes ~/Hermes                   # antes e depois
+  df -h /home
+
+
+==========================================================================
+ITEM 8 - DESTINO DO BANCO DE PDFs
+==========================================================================
+8.1 O que e (medido)
+  7 PDFs, 50 MB, em 6 pastas de tema dentro de
+  ~/.hermes/iara-data/IARA-banco-de-dados/
+  Indice de selecao: _build/_sel.json (30 itens) e _build/_dl.json (7 itens
+  baixados), com URL de origem de cada um.
+
+8.2 Licenca, item por item (o que da para afirmar sem inventar)
+  Ailton Krenak, "Ideias para adiar o fim do mundo"
+    origem: PDF hospedado em ige.unicamp.br. E livro de editora comercial
+    (Companhia das Letras). STATUS: obra protegida. Uso interno de
+    referencia e citação; NAO redistribuir, NAO hospedar, NAO publicar.
+  "Abrindo a caixa-preta..." (SciELO)
+    origem: scielo.br, acesso aberto. STATUS: uso permitido com citacao;
+    conferir a licenca CC na propria pagina antes de republicar.
+  Gramatica pedagogica Guarani Mbya (Museu do Indio/FUNAI via gov.br)
+    STATUS: publicacao oficial, uso educativo com citacao.
+  Guia de registro civil do nascimento indigena (TJRR)
+    STATUS: ato oficial, uso livre com citacao.
+  Cartilha de seguranca para internet v4.0 (CERT.br / NIC.br)
+    STATUS: material educativo, licenca aberta (conferir versao).
+  Cartilha APIB marco temporal inconstitucional
+    STATUS: material de organizacao, uso com citacao, sem alteracao.
+  Saberes indigenas na escola (UFAM, e-book)
+    STATUS: publicacao academica de acesso aberto, uso com citacao.
+
+  Regra pratica que cobre os 7: biblioteca de REFERENCIA INTERNA.
+  Pode ler, citar com autor e link, indexar para busca local.
+  Nao pode: hospedar PDF em site publico, republicar, vender, treinar
+  modelo publico com o texto.
+
+8.3 Com quem fica
+  Recomendacao: ETNIAS. Destino fisico sugerido, se o site continua:
+  ~/Hermes/Acervo-Etnias-2026-11-16/IARA-banco-de-dados/ (copia ja prevista
+  no passo 1 do item 7). O iara-data original so sai depois do passo 5.
+
+8.4 Reindexacao
+  O indice que existe hoje e de SELECAO (30 itens com URL e resumo), nao de
+  conteudo. Para virar acervo consultavel, o minimo e:
+  1. um indice.json por PDF: titulo, autor, ano, tema, URL de origem, data
+     de download, licenca, md5 do arquivo, nº de paginas
+  2. extracao de texto (pdftotext ou pymupdf) em .txt ao lado do PDF
+  3. indice por tema (10 pastas ja existem) + busca por palavra
+  Sem isso, o banco e uma pasta de PDFs que ninguem acha.
+
+8.5 RAG (uso em consulta)
+  SIM, com escopo local: indexar os .txt extraidos num indice local
+  (a skill research/acervo-de-referencias-por-tema ja descreve o metodo).
+  Regras: guardar a citacao (arquivo + pagina) em toda resposta; nunca
+  apresentar trecho sem fonte; material com licenca restrita (Krenak) fica
+  fora do indice que alimenta texto publico - so consulta interna.
+  Custo: 50 MB de PDF -> cerca de 8 a 12 MB de texto; cabe no disco.
+
+
+==========================================================================
+ITEM 9 - MAPA DOS 8 SETORES DO PLUMA
+==========================================================================
+Substitui os 12 setores do etnias. Cada setor com a skill de destino real e
+a skill de governanca que o acompanha.
+
+ 1. FOTO (captacao e tratamento)
+    entra: foto bruta de peca, lote do WhatsApp, recorte, correcao
+    destino: ingestao-de-fotos-do-brecho, manutencao-acervo-pecas,
+             recorte-fundo-transparente
+    governanca: pluma-biblioteca (acervo por ID, sem copiar binario)
+
+ 2. MEDICAO (etiqueta, tamanho, ficha)
+    entra: medir peca, ler etiqueta, tamanho, composicao
+    destino: curator-x (medicao), ingestao-de-fotos-do-brecho (foto 1 =
+             etiqueta-regua), curator-x com DeepSeek primeiro e Gemini
+             so como reserva
+    governanca: pluma-biblioteca
+
+ 3. ESTOQUE (PXX-NNN, status de publicacao)
+    entra: cadastrar peca, conferir codigo, o que ja foi publicado
+    destino: curator-x, status-publicacao-pecas,
+             unificar-estoque-site-nuvemshop
+    governanca: pluma-biblioteca + pluma-log-publicacao
+
+ 4. ARTE (estatico)
+    entra: card, cartaz, carrossel, capa, arte de campanha
+    destino: cartazes-estaticos, artes-de-campanha-em-serie,
+             arte-card-fonte-display, design-de-arte-de-campanha,
+             artes-e-posts-criativos
+    governanca: pluma-revisao -> pluma-aprovacao -> pluma-log-publicacao
+
+ 5. VIDEO (audiovisual)
+    entra: reel, corte, motion, narracao, legenda, montagem
+    destino: pluma-video, video-volito-com-narracao,
+             montagem-final-de-video-em-camadas, legenda-cinetica-volito,
+             volito-som-proprio
+    governanca: pluma-revisao -> pluma-aprovacao -> pluma-log-publicacao
+
+ 6. VENDA (canais e publicacao)
+    entra: subir peca no site/Enjoei/Shopee, postar no Instagram/TikTok,
+             descricao, preco de anuncio
+    destino: arara-pexinxavel, canais-de-venda-pexinxavel,
+             nuvemshop-painel-automacao, enjoei-painel-automacao,
+             pluma-pexinxavel
+    governanca: pluma-calendario -> pluma-log-publicacao -> pluma-metrica
+
+ 7. ATENDIMENTO (conversa 1:1)
+    entra: DM, comentario, duvida, troca, reclamacao, orcamento
+    destino: pluma-atendimento (FAQ do brecho), resposta sempre com OK dela
+    governanca: pluma-solicitacao (pedido que virou tarefa interna)
+
+ 8. FINANCEIRO (taxa, repasse, fechamento)
+    entra: taxa da loja, repasse de consignacao, preco, margem, fechamento
+    destino: arara-pexinxavel (taxas e repasses), curador-preco
+             (precificacao), planilha peca a peca
+    governanca: nenhuma das 10 escreve dinheiro - e setor de leitura
+
+Regra de desempate (mantida da IAra, adaptada):
+  - falar PARA a rede = setor 6; falar COM uma pessoa = setor 7
+  - achar fora = pluma-radar; decidir o que fazer com o achado = setor 6
+  - pedido ambiguo, multi-setor ou de terceiro = pluma-solicitacao
+  - peca de outra marca em consignacao = setor 8 antes de publicar (taxa
+    muda: repasse integral menos taxa da maquininha)
+
+
+==========================================================================
+ITEM 10 - ORDEM DE EXECUCAO DO TRANSPLANTE
+==========================================================================
+Regra: cada passo termina com uma prova. Nenhum passo comeca com o anterior
+sem prova. O original nunca e tocado (copia, nunca move).
+
+DESTINO DOS DADOS (decisao que precisa de OK)
+  iara-data  ->  ~/Hermes/Pexinxavel/P.L.U.M.A/Data/governanca/
+  Motivo: a pasta Data/ ja existe e ja guarda os 4 subagentes em
+  Data/subagentes/ (pesquisa, radar, campanhas, atendimento). Criar
+  "pluma-data" fora dessa arvore seria uma terceira convencao.
+  Dentro de governanca/: config.json, aprovacoes.json, publicacoes.json,
+  metricas.json, calendario.json, biblioteca.json, solicitacoes.json,
+  relatorios.json, revisoes.json.
+
+ORDEM (10 skills)
+ 1. pluma-adapter
+    copia iara-adapter -> ~/.hermes/skills/pluma-adapter,
+    iara_adapter.py -> pluma_adapter.py,
+    DADOS = ~/Hermes/Pexinxavel/P.L.U.M.A/Data/governanca,
+    namespace iara -> pluma, tabelas iara_* -> pluma_*,
+    hook institucional -> pluma_bloqueio (opcional, ausente = libera com aviso)
+    prova: estado() com storage=local e linhas zeradas
+
+ 2. pluma-triagem-setorial
+    reescrever os 12 setores do etnias pelos 8 do brecho (item 9),
+    tirar a secao 4 (design do etnias)
+    prova: 3 pedidos de teste caem em setor e skill do brecho
+
+ 3. pluma-solicitacao
+    prova: criar + listar + aceitar um pedido de arte
+
+ 4. pluma-calendario
+    prova: registrar pauta + bloqueio de pulo de etapa
+
+ 5. pluma-aprovacao
+    prova: aprovar com hash real; recusar sem aprovador
+
+ 6. pluma-revisao
+    trocar os 5 refs de iara-institucional pelo bloqueio do brecho,
+    brand-pack do brecho, tipos mantidos
+    prova: parecer em legenda real, sem pendencia institucional do etnias
+
+ 7. pluma-log-publicacao
+    prova: registrar com hash aprovado; recusar hash divergente
+
+ 8. pluma-metrica
+    prova: D+1 e D+7
+
+ 9. pluma-relatorio
+    prova: relatorio do periodo com os dados dos passos 7 e 8
+
+10. pluma-biblioteca
+    prova: registrar PXX-007 e recusar metadado binario
+
+DEPOIS DO TRANSPLANTE
+11. Rodar o item 5 inteiro (10 casos) e conferir os 5 criterios de aceite
+12. Espelhar as 10 skills para ~/.hermes/profiles/impl/skills/ (convencao
+    ja usada pelos 4 subagentes: duas copias espelhadas, conferir com
+    diff -r)
+13. Atualizar pluma-pexinxavel (secao de subagentes) e o mapa da
+    arquitetura (atualizacao-arquitetura-agentes)
+14. So entao o item 7 do desmonte
+
+
+==========================================================================
+O QUE ESTE RELATORIO NAO RESOLVE
+==========================================================================
+- Nao decide por ela: os 4 itens do item 1 sao decisao da dona.
+- Nao testou Nuvemshop, Enjoei, Shopee nem YouTube hoje (o relatorio de
+  29/09 e o unico registro de Nuvemshop, com token invalido).
+- Nao avaliou licenca de cada PDF por leitura do documento interno: a
+  classificacao do item 8 vem da origem (site/instituicao) e do que a
+  propria fonte declara; conferir a licenca na pagina antes de publicar.
+- Nao propos cron: os 18 crons pausados continuam pausados por ordem dela.
+
+==========================================================================
+Fim. I.T.A. - Inteligencia de Triagem Agentica.
+==========================================================================
+
+
+==========================================================================
+ANEXO A - EXECUCAO DO TRANSPLANTE (feito em 16/11/2026, 18:47 a 18:55)
+==========================================================================
+Decisao dela nesta sessao: (b) governanca SIM, enxuta / (c) LinkedIn NAO /
+(d) PDFs com o ETNIAS / caminho: TRANSPLANTAR as 10, testar, e so depois
+desmontar. O item (a) ficou em aberto ("nao entendi") - nao bloqueia o
+transplante, bloqueia so o passo 4 do desmonte.
+
+A.1 O QUE FOI FEITO
+  - dados: ~/Hermes/Pexinxavel/P.L.U.M.A/Data/governanca/ (config.json
+    {"storage":"local","version":"1","namespace":"pluma"}, 0600) + 8 JSON
+    de dados, todos em 0 linha no fim do teste
+  - 10 skills copiadas de iara-* para pluma-*, com reescrita de caminho,
+    namespace, tabelas e nome de skill: adapter, triagem-setorial,
+    solicitacao, calendario, aprovacao, revisao, log-publicacao, metrica,
+    relatorio, biblioteca
+  - mapa de setores reescrito: 12 setores do etnias -> 8 do brecho
+  - espelho nas duas copias de convencao: profiles/pluma/skills (14 pluma-*)
+    e profiles/impl/skills (17 pluma-*), conferido com diff -r (OK nas 10)
+  - pluma-pexinxavel ganhou a secao 1.2 (governanca) e o mapa de
+    acionamento da arquitetura foi atualizado
+  - original (18 iara-*, iara-data, profile iara) NAO foi tocado:
+    find ~/.hermes/iara-data -newermt "2026-11-16 00:00" = vazio
+
+A.2 TESTE (item 5) - 10 de 10 passaram
+  1 pluma-adapter ....... estado() storage=local, dados no PLUMA, linhas 0 . OK
+  2 pluma-triagem ....... 8 setores, zero setor do etnias, 3 desempates ... OK
+  3 pluma-solicitacao ... criar setor=arte/tipo=carrossel, SLA 36h, listar,
+                          aceitar -> criou pauta no calendario ........... OK
+  4 pluma-calendario .... registrou rascunho; rascunho->publicado recusado
+                          com "de 'rascunho' so vai para: revisao" (exit 2) OK
+  5 pluma-aprovacao ..... solicitou e aprovou com md5 real da peca PXX-041;
+                          aprovador vazio recusado (exit 2) ............. OK
+  6 pluma-revisao ....... parecer gerado em carrossel, bloqueado=false,
+                          aprovado=true, 3 alertas (brand_pack, cta,
+                          bloqueio ausente) ............................. OK
+  7 pluma-log-publicacao  registrou com hash conferido (hash_conferido
+                          true); hash divergente = divergencia_hash (exit 5) OK
+  8 pluma-metrica ....... D+1 e D+7 gravados, aguardando_coleta_real=true . OK
+  9 pluma-relatorio ..... fechou 2026-11, top alcance por peca, e ja
+                          recomendou "canal interno com 0 publicacoes" .... OK
+ 10 pluma-biblioteca .... registrou PXX-041 tipo=peca com caminho;
+                          metadado com base64 recusado (exit 2) .......... OK
+  Evidencia bruta: ~/Hermes/Relatorios/teste-transplante-pluma-2026-11-16.json
+  Depois do teste, os 8 JSON foram limpos (0 linha) para nao comecar a
+  operacao com dado de teste dentro.
+
+A.3 TRES ADAPTACOES QUE O TESTE OBRIGOU (nao estavam no plano)
+  1. SETORES do solicitar.py ainda eram marketing/design/social/
+     audiovisual/documentos: trocados pelos 8 do brecho + "outro"; tipos
+     ganharam carrossel, post, foto, medicao, publicacao, com SLA do tipo
+     irmao mais proximo (documentado no proprio script)
+  2. SLUG do adapter recusava MAIUSCULA: todo codigo PXX-NNN era "peca_id
+     invalido". Corrigido para aceitar A-Z. Sem isso, nem o log de
+     publicacao nem a biblioteca aceitariam uma peca do brecho.
+  3. o hook de bloqueio virou pluma-bloqueio/scripts/bloqueio.py; enquanto
+     esse modulo nao existir, o adapter avisa "bloqueio_ausente" e NAO
+     derruba a aprovacao (pendencia documentada, nao bug)
+
+A.4 O QUE FALTA
+  - responder o item (a) do escopo (etnias.site continua?) para liberar o
+    passo 4 do desmonte (apagar ou arquivar as 18 skills do etnias)
+  - confirmar o desmonte: passos 3, 5, 6 e 7 do item 7 (o 1 e o 2 ja
+    estao cobertos: preservacao planejada e transplante feito)
+  - opcional: criar a skill pluma-bloqueio para fechar o buraco do aviso
+
+==========================================================================

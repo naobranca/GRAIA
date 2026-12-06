@@ -1,0 +1,283 @@
+==========================================================================
+RELATORIO DO FLUXO IAra - ORIGEM, INVENTARIO E PLANO DE DESMONTE
+Data: 16/11/2026      Levantamento: leitura ao vivo do disco
+Autor: I.T.A.         Escopo: profile iara, skills iara-*, iara-data,
+                      design etnias, artefatos, dependencias cruzadas
+==========================================================================
+
+1. RESUMO EM UMA TELA
+--------------------------------------------------------------------------
+O que e ....... orquestrador setorial do site Etnias (etnias.site / Projeto
+                Opy), rodando em profile proprio chamado `iara`, com 18 skills
+                de governanca editorial e uma skill de design da marca.
+Quando nasceu . 05/11/2026, entre 16:53 e 22:40 (profile, skills e dados no
+                mesmo dia). Complementado em 08/11 (design e aula), 09/11
+                (banco de dados) e 10/11 (skill de pesquisa).
+Quanto ocupa .. 73 MB o profile + 50 MB o iara-data + 0,4 MB as skills
+                + 52 MB a aula gravada + 22 MB de videos soltos = cerca de
+                197 MB. Se apagar tudo, libera isso.
+Quanto rodou .. 9 sessoes e 517 mensagens no banco do profile. Zero cron.
+                Os 14 arquivos JSON de dados continuam VAZIOS (2 a 3 bytes):
+                o fluxo nunca gravou aprovacao, publicacao ou metrica real.
+Situacao ...... pronto e testado em laboratorio, nunca entrou em operacao
+                diaria. E o candidato natural a desmonte que voce pediu.
+
+2. ORIGEM E PROPOSITO
+--------------------------------------------------------------------------
+Nasceu do Projeto Etnias.site 2.0 / Projeto Opy. O Artefato 1 (05/11/2026)
+varreu o Hermes inteiro (profile default, 7 profiles, 196 skills, 249
+scripts, 10 crons, 3 MCP) para responder uma pergunta: o que ja existe e pode
+ser reaproveitado por REFERENCIA, sem copiar nada.
+
+Dai saiu o desenho da IAra:
+  - ela NAO executa trabalho de setor. Classifica o pedido em UM setor e
+    aponta a skill e o caminho absoluto do script que resolve.
+  - regra central: referencia, nunca copia. Profile nao duplica ferramenta.
+  - 12 setores: marketing, social-media, gestao-redes, atendimento,
+    conteudo-estatico, audiovisual, analytics, calendario-editorial,
+    radar-noticias, escuta-comunitaria, memoria-institucional,
+    central-solicitacoes.
+  - saida obrigatoria: JSON puro com setor, skill de destino, caminho e
+    status. Sem prosa, sem markdown.
+
+Havia tambem um segundo alvo declarado no Artefato 1: replicar esse desenho
+em outro Hermes ("SEA").
+
+3. CRONOLOGIA MEDIDA (data e hora dos arquivos)
+--------------------------------------------------------------------------
+05/11 16:53  profile `iara` criado; wrapper ~/.local/bin/iara; config sem
+             canal (sem gateway, sem WhatsApp)
+05/11 16:54  SOUL.md v1.0 (3,3 KB): identidade, skills obrigatorias, fluxo
+             de um pedido, regra de saida JSON, o que nao faz, fronteiras
+05/11 16:55  iara-triagem-setorial e iara-referencia-por-caminho (as duas
+             que o SOUL manda carregar sempre)
+05/11 18:45  iara-metrica
+05/11 18:49  iara-calendario, iara-biblioteca
+05/11 19:20  iara-radar; 19:27 pastas fontes/ e clipping/ com exemplos
+05/11 19:28  iara-marketing; 19:33 iara-atendimento e iara-revisao
+05/11 19:34  iara-escuta (lote de teste)
+05/11 19:43  iara-relatorio
+05/11 20:19  iara-misto, iara-solicitacao
+05/11 20:21  iara-institucional
+05/11 20:42  iara-aprovacao, iara-log-publicacao
+05/11 20:43  iara-adapter e os 14 JSON de dados do iara-data (criados vazios)
+05/11 22:10  testes automatizados do mapa mental (iara-mapa-mental.tests.mjs)
+05/11 22:40  iara-mapa-mental.html (54 KB): mapa interativo do fluxo
+05/11 21:37  design-kit/entias: DESIGN.md + 12 JPG + 2 MP4 (9,4 MB)
+08/11 16:15  aula IAra em video 16:9 (33 MB) + roteiro.json + slides + 3 GIF
+08/11 16:26  skill iara-design-etnias (sistema de design oficial)
+09/11 01:56  IARA-banco-de-dados: 10 pastas tematicas, 7 PDFs (50 MB)
+09/11 23:53  _build (selecao e download dos PDFs)
+09/11 23:54  pesquisa-banco-dados-iara.md e .docx (documento de pesquisa)
+10/11 00:13  iara-pesquisa atualizada (ultima mexida no fluxo)
+12/11        logs do profile (ultima execucao registrada)
+
+4. INVENTARIO COMPLETO (com tamanho real)
+--------------------------------------------------------------------------
+4.1 PROFILES/IARA - 73 MB
+    state.db 9 MB (9 sessoes, 517 mensagens), bin 45 MB (tirith),
+    logs 388 KB, cache 380 KB, config.yaml, .env, auth.json
+    SOUL.md, memories/MEMORY.md (3 KB), cron/ (sem job cadastrado),
+    design-kit/etnias (9,4 MB), pastes, sessions (2 arquivos)
+    config: deepseek-v4-flash, sem platforms (nenhum canal conectado),
+    delegation gemini-3.5-flash-lite, memory 8000/5000
+
+4.2 SKILLS - 18 em ~/.hermes/skills/iara-* + 1 em creative/
+    ENTRADA
+      iara-triagem-setorial ........ mapa dos 12 setores e fronteiras
+      iara-referencia-por-caminho .. resolve skill ou caminho sem copiar
+      iara-solicitacao ............. central de pedidos internos com SLA
+      iara-atendimento ............. triagem de DM, comentario, email, FAQ
+    PRODUCAO E PAUTA
+      iara-calendario .............. pauta com 7 estados, 1 transicao por vez
+      iara-marketing ............... plano de campanha em 7 dias
+      iara-misto ................... roteiro de video (acervo + IA)
+      iara-pesquisa ................ dossie a partir de fontes manuais
+      iara-radar ................... radar de noticias do clipping local
+      iara-escuta .................. escuta comunitaria anonimizada
+    GOVERNANCA E PROVA
+      iara-aprovacao ............... aprovacao NOMINAL com hash da peca
+      iara-institucional ........... bloqueio institucional e autorizacao
+                                     de imagem
+      iara-revisao ................. parecer em 5 eixos antes de publicar
+      iara-log-publicacao .......... registro de cada publicacao com URL
+      iara-metrica ................. metrica manual D+1 e D+7
+      iara-relatorio ............... relatorio por periodo e por canal
+      iara-biblioteca .............. acervo por ID, sem copiar binario
+    INFRAESTRUTURA
+      iara-adapter ................. porta unica de escrita/leitura, local
+                                     (JSON) ou Supabase, sem mudar skill
+    DESIGN
+      creative/iara-design-etnias .. sistema visual oficial do etnias.site
+    Total: cerca de 380 KB de texto. Peso irrelevante; o valor esta no
+    metodo, nao no arquivo.
+
+4.3 IARA-DATA - 50 MB (todo o dado operacional)
+    IARA-banco-de-dados/ ... 50 MB, 10 pastas, 7 PDFs:
+        02-culturas-indigenas (1), 03-linguas (1), 05-direitos-territoriais
+        (2), 07-cidadania (1), 08-tecnologia (1), 10-materiais-didaticos (1)
+    iara-mapa-mental.html .. 54 KB
+    pesquisa-banco-dados-iara.md/.docx .. 15 KB e 46 KB
+    clipping/ 5 arquivos de exemplo (noticia-1..3, ig-1, ig-2)
+    fontes/ 2 exemplos (letramento, tecnologia)
+    escuta/ 1 lote de teste
+    verificacoes/ testes do mapa mental
+    _build/ _sel.json e _dl.json (selecao dos PDFs)
+    14 JSON de dados: aprovacoes, atendimentos, biblioteca, calendario,
+    campanhas, dossies, escuta, institucional, metricas, mistos, pautas,
+    publicacoes, relatorios, revisoes, solicitacoes - TODOS vazios
+
+4.4 DESIGN ETNIAS - 9,4 MB no profile + 5,1 MB em
+    Hermes/Agente-do-Caos/artes/etnias-design-oficial-2026-11 (copia)
+    12 JPG: 4 kits de cor, carrossel Opy (4), carrossel Karuan (4)
+    2 MP4: video-kit-30s e video-kit-45s-karuan
+    DESIGN.md: paleta (#120D08, #2E251B, #C58B56, #B84A27), tipografia
+    Archivo Black, regra do logo em cobre
+
+4.5 PRODUCAO AUDIOVISUAL DO FLUXO
+    Hermes/Relatorios/iara-aula-2026-11-08 ... 52 MB
+      aula-iara-16x9.mp4 (33 MB), iara-entra.gif, iara-explica.gif,
+      iara-flutua.gif, roteiro.json, slides.json, slides/
+    ~/.hermes/etnias-*.mp4 ... 22 MB (30s, 30s narrado, 30s final, 35s,
+      45s, 45s karuan)
+    ~/tmp-etnias/ref-karuan.wav ... 4,4 MB (referencia de voz do Karuan,
+      usada na clonagem XTTS; ele autorizou em 05/11)
+
+4.6 SCRIPTS E ARTEFATOS
+    ~/.hermes/scripts/gerar-docx-assuntos-iara.py
+    ~/.hermes/scripts/gerar-docx-banco-iara.py
+    Hermes/Relatorios/IAra-artefato-1-relatorio-fluxos-e-ferramentas.md
+      (25 KB) - a varredura de 05/11 e o inventario de 20+ fluxos
+    [anexo de credenciais: mantido fora do repositorio, nao publicado]
+      (8 KB) - mapa de credenciais, sem valores
+
+5. O QUE FOI FEITO COM O FLUXO, EM CONCRETO
+--------------------------------------------------------------------------
+  a) Um protocolo editorial completo, escrito e testado: pedido entra,
+     vira pauta, e aprovado por nome, revisado em 5 eixos, publicado com
+     URL registrada, medido em D+1 e D+7, e fechado em relatorio por canal.
+  b) Uma recusa deliberada de inventar: as skills devolvem sem_fonte,
+     item_inexistente ou bloqueio institucional em vez de preencher.
+  c) O adapter local-primeiro, com troca de destino para Supabase por
+     configuracao, sem tocar em nenhuma skill.
+  d) Um mapa mental interativo do fluxo (HTML) com testes proprios.
+  e) Um banco de referencias indigenas: 10 temas, 7 PDFs, 50 MB.
+  f) O kit de design do etnias (paleta, logo, 8 pecas, 2 videos).
+  g) Uma aula em video ensinando o fluxo (33 MB) com GIFs e slides.
+  h) Clonagem de voz do Karuãntatanendy para narrar as pecas do etnias.
+  i) Dois artefatos de engenharia (inventario de fluxos e mapa de
+     credenciais) que continuam uteis mesmo se o fluxo morrer.
+
+Ponto honesto: nada disso rodou em producao. Nenhum dado real foi gravado
+nos 14 JSON; nenhum cron publica; nenhum canal esta conectado ao profile.
+
+6. CANAIS - LINKEDIN, YOUTUBE E TIKTOK
+--------------------------------------------------------------------------
+Medido por contagem de mencao dentro das skills:
+  Instagram ... 32 mencoes - e o canal central do desenho
+  LinkedIn .... 2 mencoes - so como campo de "canal" no log e no relatorio
+  TikTok ...... 1 mencao - idem
+  YouTube ..... 0 mencoes nas skills da IAra
+
+O que existe hoje de verdade em cada um:
+  INSTAGRAM .. skill de publicacao experimental (F11 do artefato), sem
+               metrica automatica; PLUMA ja cobre
+  TikTok ..... pluma-reel.py exporta 9:16 pronto para o app; publicacao e
+               manual/CDP. PLUMA declara TikTok na sua descricao
+  YouTube .... skill youtube-content (media) so BAIXA transcricao e resume.
+               Nao publica. PLUMA declara YouTube na descricao
+  LinkedIn ... nao existe skill, nao existe script, nao existe credencial.
+               Unico caminho: Composio tem o toolkit "linkedin" e
+               "linkedin_ads" no catalogo, e nenhuma conta esta conectada
+               (verificado agora: 0 conectados)
+
+Conclusao do item: dos tres canais que voce quer manter, YouTube e TikTok
+ja estao cobertos pelo P.L.U.M.A./brecho. LinkedIn nao existe em lugar
+nenhum - se for para valer, isso e trabalho novo, nao heranca da IAra.
+
+7. O QUE VALE TRANSPLANTAR PARA O FLUXO DO P.L.U.M.A.
+--------------------------------------------------------------------------
+O PLUMA hoje produz bem (foto 1:1, carrossel de drop, reels 9:16, arte de
+campanha) e cobre Instagram, TikTok, YouTube, site C110, Enjoei e Shopee.
+O que ele NAO tem e exatamente a camada de governanca que a IAra tem:
+
+  TRANSPLANTAR (adaptando caminho de dados e o mapa de setores):
+    1. iara-calendario ....... pauta com estado e transicao ilegal bloqueada
+    2. iara-revisao .......... parecer em 5 eixos antes de publicar
+    3. iara-aprovacao ........ aprovacao nominal com hash da peca
+    4. iara-log-publicacao ... cada post com aprovador, data e URL
+    5. iara-metrica .......... D+1 e D+7 por post, manual e honesto
+    6. iara-relatorio ........ fechamento por periodo e por canal
+    7. iara-biblioteca ....... acervo por ID sem duplicar binario
+    8. iara-solicitacao ...... fila de pedidos com SLA (arte, video, post)
+    9. iara-adapter .......... porta unica de escrita, local ou Supabase
+   10. iara-triagem-setorial . mapa de setores (precisa ser reescrito para
+                               o brecho: foto, medicao, arte, video, venda,
+                               estoque, atendimento, financeiro)
+
+  NAO TRANSPLANTAR (so faz sentido no etnias):
+    iara-institucional (autorizacao de imagem indigena, crise, nota
+    publica), iara-escuta (comunidade), iara-pesquisa (fontes manuais),
+    iara-radar (pauta indigena), iara-misto (acervo etnias),
+    iara-marketing (publico ONG/indigena), iara-design-etnias,
+    iara-atendimento (FAQ do etnias)
+
+  AJUSTE OBRIGATORIO NA COPIA:
+    - os JSON saem de ~/.hermes/iara-data/ e vao para uma pasta do PLUMA
+    - o campo "canal" precisa aceitar: instagram, tiktok, youtube, linkedin,
+      coletivo110, enjoei, shopee
+    - o namespace do adapter muda de iara para pluma
+    - o mapa dos 12 setores e do etnias; o do brecho tem 8 setores
+
+8. O QUE QUEBRA SE APAGAR (medido, arquivo por arquivo)
+--------------------------------------------------------------------------
+  Skills que citam iara-data ou IAra e ficariam com referencia morta:
+    platform/chromebook-linux (abre o mapa mental)
+    research/acervo-de-referencias-por-tema (cita o banco de 7 PDFs)
+    atualizacao-arquitetura-agentes (mapa da arquitetura)
+    peca-a-peca/artes-e-posts-criativos
+    video-aula-slides-narrados
+  Scripts: gerar-docx-assuntos-iara.py, gerar-docx-banco-iara.py
+  Wrapper: ~/.local/bin/iara e o alias de profile
+  NAO quebra: ROTEAMENTO-AGENTES.md nao cita a iara em nenhuma linha
+    (ela nunca entrou na tabela dos setores oficiais), e o gateway do
+    WhatsApp nao depende dela.
+
+9. ORDEM SEGURA DE DESMONTE (sugestao; nada foi apagado)
+--------------------------------------------------------------------------
+  Passo 1 - Preservar o que tem valor fora do fluxo
+    banco de 7 PDFs (50 MB), kit de design (9,4 MB), artefatos 1 e 2,
+    aula em video + slides (52 MB), referencia de voz do Karuan (4,4 MB),
+    mapa mental HTML. Destino sugerido: pasta unica em Hermes/ ou DEADARCH.
+  Passo 2 - Exportar as 10 skills transplantaveis para o PLUMA
+    copiar, trocar iara-data por pasta do PLUMA, trocar namespace do
+    adapter, reescrever o mapa de setores para o brecho. Provar cada uma
+    com um caso real de peca do brecho antes de apagar a original.
+  Passo 3 - Desligar o atalho
+    remover alias de profile e o wrapper ~/.local/bin/iara.
+  Passo 4 - Apagar as skills iara-* (18) e creative/iara-design-etnias,
+    se o etnias.site nao for continuar.
+  Passo 5 - Apagar o profile iara (73 MB) e ~/.hermes/iara-data (50 MB).
+  Passo 6 - Limpar as 5 skills e os 2 scripts que citam a iara; atualizar
+    o mapa da arquitetura.
+  Passo 7 - Rodar a vistoria: hermes profile list sem iara, grep por
+    "iara" em ~/.hermes/skills sem resultado operacional, df -h.
+
+  Ganho de disco: cerca de 197 MB (mais 14 MB se consolidar as copias do
+  kit etnias). O ganho principal nao e espaco: e parar de manter dois
+  desenhos editoriais concorrentes.
+
+10. DECISOES QUE SO VOCE PODE TOMAR
+--------------------------------------------------------------------------
+  a) O etnias.site continua de pe? Se sim, o design kit, o banco de PDFs
+     e o iara-design-etnias ficam, mesmo com o fluxo apagado.
+  b) LinkedIn e canal de verdade para o brecho agora, ou e desejo futuro?
+     Se for agora, precisa de conta conectada (Composio) e de uma skill de
+     publicacao - nao existe nada hoje.
+  c) A aula em video da IAra (52 MB) fica como material ou vai junto?
+  d) O mapa de setores do PLUMA deve ser os 8 setores do brecho ou os 12
+     da IAra reduzidos?
+
+==========================================================================
+Fim. I.T.A. - Inteligencia de Triagem Agentica.
+==========================================================================

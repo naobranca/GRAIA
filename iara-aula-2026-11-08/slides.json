@@ -1,0 +1,17 @@
+{
+"b01":{"kicker":"o que é","titulo":"A IAra é orquestradora","bullets":["Não produz conteúdo: decide quem produz","Recebe o pedido, escolhe o setor, devolve o caminho","Cargo de direção, não de execução"],"pose":"pose01"},
+"b02":{"kicker":"origem","titulo":"Ela deriva do Pluma","bullets":["Herdou um princípio: ferramenta não se copia, se referencia","Pluma executa mídia; a IAra indica o caminho"],"pose":"pose03"},
+"b03":{"kicker":"como se deu","titulo":"Construção em fases","bullets":["Cada fase: envelope, objetivo e critério de prova","Primeiro o perfil e o mapa setorial","Depois skills locais, radar, campanha, aprovação"],"pose":"pose06"},
+"b04":{"kicker":"arquitetura","titulo":"Cinco camadas","bullets":["L0 orquestração: a IAra","L1 agentes setoriais","L2 ferramentas: Volito, FFmpeg, Pillow","L3 integrações externas · L4 núcleo etnias"],"pose":"pose02"},
+"b05":{"kicker":"mapa","titulo":"Doze setores","bullets":["Marketing, redes sociais, gestão de contas","Atendimento, conteúdo estático, audiovisual","Análise, calendário, radar, escuta, memória","Central de solicitações"],"pose":"pose08"},
+"b06":{"kicker":"fronteiras","titulo":"Três divisas","bullets":["Falar para a rede × falar com a pessoa","Decidir o que publicar × receber o pedido","Captar o que acontece fora × decidir o que fazer"],"pose":"pose04"},
+"b07":{"kicker":"fluxo","titulo":"Um pedido, um setor","bullets":["Abre o mapa e escolhe um único setor","Resolve a skill e o caminho absoluto","Devolve o ticket e para"],"pose":"pose03"},
+"b08":{"kicker":"prova","titulo":"O ticket é a prova","bullets":["Registra setor, skill de destino, caminho e comando","Skill ausente: status muda e pendência nomeada","Nada é afirmado sem prova"],"pose":"pose05"},
+"b09":{"kicker":"governança","titulo":"Três níveis de autonomia","bullets":["Produção: livre para criar e renderizar","Operacional: autorização registrada","Institucional: aprovação humana nominal"],"pose":"pose06"},
+"b10":{"kicker":"dados","titulo":"A camada local","bullets":["Dezessete arquivos, um por skill dona","Escrita atômica e permissão restrita","Teste a seco antes de apagar"],"pose":"pose09"},
+"b11":{"kicker":"limites","titulo":"O que ela não faz","bullets":["Não instala, não publica, não envia mensagem","Não copia script de outro perfil","Não inventa setor: ambíguo vai para a central"],"pose":"pose10"},
+"b12":{"kicker":"resultado","titulo":"Pedido vira decisão","bullets":["Um setor, uma referência, um ticket","Dezoito skills dependem de estrutura, não de memória"],"pose":"pose12"},
+"b13":{"kicker":"mapa visual","titulo":"A estrutura também é página","bullets":["Mapa interativo, offline, com os doze setores","Mostra fronteiras e o fluxo de um pedido","Serve para consultar e para apresentar"],"pose":"pose11"},
+"b14":{"kicker":"na prática","titulo":"Três ganhos medidos","bullets":["Pedido não se perde: sai com setor e caminho","Ferramenta tem uma verdade só: não se copia","Decisão fica registrada: ticket com prova"],"pose":"pose07"},
+"b15":{"kicker":"próximo passo","titulo":"Falta ligar a tomada","bullets":["Hoje: dados locais, sem credencial completa","Depois: publicar, medir e relatar pelo mesmo mapa","A estrutura está pronta"],"pose":"pose08"}
+}

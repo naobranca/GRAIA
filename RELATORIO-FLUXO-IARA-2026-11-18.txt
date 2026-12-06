@@ -1,0 +1,716 @@
+==========================================================================
+RELATORIO DO FLUXO DA IARA - ESTADO MEDIDO
+Orquestrador setorial do Etnias.site (profile iara)
+Data .... 18/11/2026, medido das 19:57 as 19:59 (horario local, UTC-03)
+Autor ... I.T.A. - Inteligencia de Triagem Agentica
+Formato . mesmo esqueleto do RELATORIO-FLUXO-IARA-2026-11-16-COMPLETO.txt
+          (itens 1 a 10 + Anexo A), redistribuido nos 12 itens pedidos hoje
+Escopo .. SOMENTE LEITURA: ls, stat, du, df, wc, find, md5sum, grep e
+          python3 de leitura (json/sqlite). Nada foi apagado, movido,
+          publicado, instalado ou executado a partir das skills.
+==========================================================================
+
+COMO CADA LINHA FOI MEDIDA
+--------------------------------------------------------------------------
+Comandos usados nesta medicao, todos de leitura:
+  date, ls -la, stat -c, du -sh, du -sh *, df -h, wc -l, find -printf,
+  md5sum, md5sum -c, grep -n/-hoE/-rln, head, sed -n, cat
+  python3 (json.load e sqlite3 SELECT count) para contar registros reais
+  /home/anaobranca/.local/bin/hermes profile list
+Regra de escrita: cada item separa OBSERVADO (tem comando) de INFERENCIA
+(conclusao a partir do observado). Onde nao houve medicao esta escrito
+NAO MEDIDO. Nenhum valor de chave, token ou senha foi lido ou impresso.
+
+
+==========================================================================
+ITEM 1 - RESUMO EM UMA TELA
+==========================================================================
+1.1 O que esta vivo
+  - O profile iara existe e esta ativo: `hermes profile list` mostra iara
+    entre os 9 profiles, com modelo deepseek-v4-flash e gateway running.
+  - A triagem funciona como desenho: 1 pedido entra, sai 1 setor entre 12
+    e uma referencia (nome de skill + caminho absoluto). O SOUL.md e a
+    skill iara-triagem-setorial estao coerentes entre si (mesmos 12 itens).
+  - O transplante de governanca para o P.L.U.M.A. feito em 16/11 continua
+    de pe: as 10 skills pluma-* existem com scripts, e o pluma_adapter.py
+    aponta DADOS para ~/Hermes/Pexinxavel/P.L.U.M.A/Data/governanca.
+
+1.2 O que nunca operou (numero medido, nao estimado)
+  - Zero registro em TODOS os JSON de governanca do iara-data: aprovacoes,
+    publicacoes, metricas, calendario, revisoes, solicitacoes, biblioteca,
+    institucional, relatorios, mistos, dossies, pautas, escuta, campanhas,
+    atendimentos = 0 linhas em cada um. Unico arquivo com conteudo real e
+    faq.json, com 3 registros de FAQ escritos a mao em 05/11.
+  - Zero job de cron no profile iara: nao existe jobs.json em
+    profiles/iara/cron/ e executions.db tem 0 linhas na tabela executions.
+  - Zero credencial de canal no profile: profiles/iara/.env tem 218 B e
+    1 chave (DEEPSEEK_API_KEY); meta-etnias.json tem 5 campos e 0
+    preenchidos.
+
+1.3 O que mudou desde 16/11
+  - Disco: 7,1 GB livres de 36 GB (80% usado). Em 16/11 eram 8,1 GB
+    livres (77%). Ou seja, o disco andou 1 GB para tras em 2 dias.
+  - Profile iara: 75 MB hoje contra 73 MB em 16/11 (+2 MB, dos quais
+    state.db 9,1 MB e state.db-wal 2,5 MB de sessao viva).
+  - Sessoes no state.db da iara: 10 sessoes, 531 mensagens.
+  - iara-data: 50 MB, inalterado. `find /home/anaobranca/.hermes/iara-data
+    -newermt '2026-11-18 00:00'` devolveu VAZIO: nada foi tocado hoje.
+  - Nada do desmonte foi executado: o atalho ~/.local/bin/iara (63 B)
+    continua no lugar, o profile continua, e as 19 pastas iara-* do
+    acervo geral continuam la.
+
+1.4 O que decidir hoje
+  - (a) etnias.site continua? e a unica decisao em aberto do item 1 de
+    16/11 e e ela que libera (ou nao) o passo 4 do desmonte.
+  - pluma-bloqueio nao existe: a aprovacao do PLUMA hoje avisa
+    "bloqueio_ausente" e libera. E o unico buraco funcional do transplante.
+
+
+==========================================================================
+ITEM 2 - O QUE E A IARA E QUAL O PROPOSITO
+==========================================================================
+2.1 Definicao (lida do SOUL.md, 18/11/2026, 3176 B, mtime 05/11 16:54)
+  A IAra e a ORQUESTRADORA SETORIAL do Hermes da Vytorya. Ela nao executa
+  o trabalho do setor. Ela faz tres coisas e para:
+    1. classifica UM pedido em UM setor (dos 12 do mapa);
+    2. resolve a referencia do destino (nome da skill + caminho absoluto);
+    3. devolve um ticket JSON e encerra.
+  Regra estrutural: a IAra APONTA, nao COPIA. Nenhum script ou skill de
+  outro profile entra em ~/.hermes/profiles/iara/.
+
+2.2 Por que existe
+  O problema que ela resolve e desvio de escopo: sem uma porta unica, um
+  pedido de "card para o evento" acaba executado por quem nao devia, em
+  pasta que nao devia, sem aprovacao e sem log. A IAra separa as duas
+  coisas: quem decide o caminho (ela) de quem produz (o setor).
+
+2.3 O que ela nao faz (do SOUL, secao 5)
+  - nao instala nada, nao publica em canal, nao envia mensagem;
+  - nao copia skill/script de outro profile, so referencia;
+  - nao inventa setor fora do mapa (ambiguo vai para central-solicitacoes);
+  - nao grava dado de cliente nem mexe em credencial.
+
+2.4 Como esta montada hoje
+  - Profile: /home/anaobranca/.hermes/profiles/iara (75 MB).
+  - Skills que o profile ve: 15 SKILL.md (14 ativas + 1 arquivada).
+  - Ferramenta de entrada: /home/anaobranca/.local/bin/iara, 63 B,
+    wrapper "exec ~/.local/bin/hermes -p iara".
+  - Modelo: deepseek-v4-flash. Gateway: running (coluna do profile list).
+
+OBSERVADO: hermes profile list; ls -la do wrapper; find de SKILL.md;
+du -sh do profile.
+INFERENCIA: a IAra esta pronta como roteador e nunca foi ligada como
+operacao, porque nao ha canal, nao ha cron e nao ha um unico registro de
+aprovacao ou publicacao em 13 dias de existencia.
+
+
+==========================================================================
+ITEM 3 - CRONOLOGIA MEDIDA (arquivos com data e hora)
+==========================================================================
+Todas as linhas abaixo vem de stat -c '%y %n' ou ls -la. Nada estimado.
+
+  05/11 16:53  ~/.local/bin/iara (wrapper, 63 B) criado
+  05/11 16:54  profiles/iara/SOUL.md (3176 B)
+  05/11 16:55  skills do profile: iara-triagem/SKILL.md, iara-referencia,
+               protocolo-pef
+  05/11 18:44  iara-metrica/scripts/coletar.py
+  05/11 18:45  iara-metrica (pasta)
+  05/11 18:49  iara-biblioteca, iara-calendario
+  05/11 19:19  iara-data/fontes/exemplo-letramento.txt
+  05/11 19:20  iara-data/clipping/noticia-1..3.txt
+  05/11 19:28  iara-marketing, iara-radar
+  05/11 19:29  iara-radar/scripts/radar.py
+  05/11 19:33  iara-atendimento, iara-revisao (+ triar.py, revisar.py)
+  05/11 19:34  iara-data/escuta/lote-teste.txt
+  05/11 19:43  iara-escuta, iara-institucional/scripts/institucional.py
+  05/11 19:44  iara-relatorio
+  05/11 20:19  iara-misto, iara-solicitacao
+  05/11 20:21  iara-institucional (pasta)
+  05/11 20:33  ajustes em biblioteca.py, calendario.py, coletar.py,
+               log-publicacao.py, revisar.py
+  05/11 20:42  iara-aprovacao, iara-log-publicacao
+  05/11 20:43  iara-adapter (iara_adapter.py, 28368 B)
+  05/11 21:37  profiles/iara/design-kit (9,4 MB, 15 arquivos)
+  05/11 22:10  iara-data/verificacoes/iara-mapa-mental.tests.mjs (8468 B)
+  05/11 22:40  iara-data/iara-mapa-mental.html (54751 B)
+  08/11 16:19  Hermes/Relatorios/iara-aula-2026-11-08 (52 MB, 22 arquivos)
+  09/11 23:53  iara-data/_build/_sel.json (10947 B, 30 itens) e
+               _dl.json (2070 B, 7 itens)
+  09/11 23:54  iara-data/pesquisa-banco-dados-iara.docx (46126 B) e .md
+               (15309 B); mtime da pasta iara-data
+  10/11 00:13  iara-pesquisa (ultima skill iara-* a mudar)
+  16/11 13:43  RELATORIO-FLUXO-IARA-2026-11-16.txt (15814 B)
+  16/11 18:39  Hermes/backup-pluma-2026-11-16 (4 tar.gz + CHECKSUMS.md5)
+  16/11 18:47  Data/governanca/config.json do PLUMA (storage local)
+  16/11 18:49  Data/governanca/*.json (8 de dados) e
+               teste-transplante-pluma-2026-11-16.json (6565 B)
+  16/11 18:50  RELATORIO-FLUXO-IARA-2026-11-16-COMPLETO.txt (35945 B)
+  17/11 23:00  RELATORIO-ETNIAS-VERIFICACAO-2026-11-17.txt (10517 B)
+  18/11 19:57  RELATORIO-FLUXO-PLUMA-2026-11-18.txt (35832 B) - produzido
+               por outra sessao; esta medicao NAO leu o conteudo
+  18/11 19:57  inicio desta medicao
+
+OBSERVADO: stat dos caminhos acima, um por um.
+INFERENCIA: o fluxo inteiro nasceu e morreu em 05/11, em cerca de 4 horas
+(16:53 a 20:43). O que veio depois e consequencia (mapa mental, acervo,
+aula) ou reparo (transplante de 16/11).
+
+
+==========================================================================
+ITEM 4 - SKILLS IARA-* (nome, caminho, o que faz)
+==========================================================================
+4.1 Onde moram, medido
+  - Acervo geral (profile default): /home/anaobranca/.hermes/skills/
+    contem: 19 pastas iara-* (18 habilidades + iara-design-etnias em
+    creative/)
+    contem: 17 scripts .py embutidos nessas pastas
+    atencao: essas 19 NAO aparecem no skills_list do profile iara.
+       Sao alcancaveis por caminho absoluto, que e justamente a regra da
+       skill iara-referencia-por-caminho.
+  - Profile iara: /home/anaobranca/.hermes/profiles/iara/skills/
+    lista: iara-triagem/SKILL.md (name: iara-triagem-setorial)
+    lista: iara-referencia/SKILL.md (name: iara-referencia-por-caminho)
+    lista: iara-design-etnias/SKILL.md (4617 B, copia propria, sem assets)
+    lista: iara-execucao/execucao-com-permissoes-restritas, protocolo-pef
+  - Prova de duplicidade: iara-triagem/SKILL.md tem md5 3bd41e1b...93a
+    identico nos dois lugares; iara-referencia idem (9f2e8002...24e).
+    Ja iara-design-etnias NAO e identico: 4617 B no profile contra 5151 B
+    no acervo. As duas copias divergiram.
+
+4.2 As 18 habilidades do fluxo (caminho curto, o que faz)
+  1  iara-adapter ........ porta unica de escrita/leitura (local ou
+     supabase). scripts/iara_adapter.py, 28368 B. Base de todas.
+  2  iara-triagem ........ mapa dos 12 setores + 3 fronteiras. Porta de
+     entrada. 5969 B, 140 linhas.
+  3  iara-referencia ..... como resolver skill e caminho sem copiar.
+     3180 B, 70 linhas.
+  4  iara-solicitacao .... central interna: pedido, SLA por tipo,
+     fila por setor, aceite cria pauta. solicitar.py.
+  5  iara-calendario ..... pauta com estado e transicao de UM passo
+     (rascunho, revisao, aprovado, agendado, publicado, reaproveitado,
+     reprovado). calendario.py.
+  6  iara-aprovacao ...... aprovacao NOMINAL com hash. registrar-
+     aprovacao.py, 4510 B.
+  7  iara-revisao ........ parecer em 5 eixos (ortografia, fonte, brand
+     pack, CTA, tom). revisar.py, 17053 B.
+  8  iara-log-publicacao . prova de publicacao com hash conferido.
+     log-publicacao.py + variante supabase.
+  9  iara-metrica ........ D+1 e D+7 manual, origem manual, sem rede.
+     coletar.py, 3911 B.
+  10 iara-relatorio ...... relatorio a partir dos JSON, numero que falta
+     sai como "sem dado". relatar.py, 15860 B.
+  11 iara-biblioteca ..... acervo por ID, guarda caminho como texto,
+     nunca o binario. biblioteca.py.
+  12 iara-institucional .. bloqueio institucional + autorizacao de
+     imagem. institucional.py, 12292 B.
+  13 iara-marketing ...... plano de campanha em 7 dias, referencia por ID.
+     planejar.py, 10068 B.
+  14 iara-radar .......... le clipping local, classifica tema, exige
+     fonte, sugere pauta. radar.py, 11774 B.
+  15 iara-escuta ......... anonimiza lote de mensagens e agrega clima.
+     ouvir.py, 9814 B.
+  16 iara-atendimento .... triagem de mensagem 1:1 em classificacao,
+     tema e urgencia; sensivel escala para humano. triar.py, 9963 B.
+  17 iara-pesquisa ....... dossie a partir de fontes manuais, com trecho
+     e linha; sem fonte devolve pendente_fonte. pesquisar.py.
+  18 iara-misto .......... roteiro de video misto (acervo + IA), valida
+     item_id contra biblioteca. montar.py, 9362 B.
+  +  iara-design-etnias .. sistema de design do etnias.site (cores, logo,
+     tipografia, pecas aprovadas). 5151 B + 1 reference.
+
+4.3 Cadeia critica (do relatorio de 16/11, reconferida nas descricoes)
+  adapter para aprovacao para log-publicacao para metrica para relatorio
+  adapter para calendario para (solicitacao, biblioteca)
+  revisao e independente da cadeia, mas depende do bloqueio institucional.
+
+OBSERVADO: find, wc, md5sum e as descricoes dos SKILL.md.
+INFERENCIA: 18 das 19 sao infraestrutura nunca exercitada em producao.
+O valor medivel hoje e o desenho (contratos, exit codes, travas), nao o
+historico, que e zero.
+
+
+==========================================================================
+ITEM 5 - FLUXO DE UM PEDIDO, PASSO A PASSO
+==========================================================================
+Do recebimento ate aprovacao e log. Nenhum passo abaixo foi executado
+hoje; a coluna "estado" e o que o arquivo de dados prova.
+
+P1 RECEBIMENTO
+   entra: pedido em linguagem natural (dono, setor interno, terceiro).
+   onde: sessao do profile iara (hermes -p iara / atalho "iara").
+   estado: ativo. O canal unico de entrada e a sessao; nao ha inbox.
+
+P2 TRIAGEM (1 pedido para 1 setor)
+   skill: iara-triagem-setorial (skill_view).
+   regra: um setor de entrada; dois setores = escolhe quem age primeiro e
+   lista o segundo em next_action; ambiguo ou de terceiro sem
+   identificacao = central-solicitacoes; nunca inventar setor.
+   estado: desenho pronto, zero chamada registrada.
+
+P3 REFERENCIA (nome + caminho absoluto)
+   skill: iara-referencia-por-caminho.
+   saida: referencia.skill_de_destino + referencia.caminho.
+   prova exigida pela propria skill: test -e no caminho antes de devolver
+   sucesso; caminho inexistente vira pendencia, nao sucesso.
+
+P4 TICKET
+   formato do SOUL: task_id, setor, skill, referencia, status, verification
+   (command, exit_code, passed), pendencies, next_action.
+   Se faltar skill obrigatoria: status needs_instruction + pendencies.
+
+P5 SOLICITACAO INTERNA (quando o pedido precisa de outro setor)
+   script: ~/.hermes/skills/iara-solicitacao/scripts/solicitar.py
+   faz: classifica tipo (arte, video, comunicado, campanha, evento,
+   projeto), calcula SLA por tipo e prioridade, organiza fila por setor.
+   aceite: cria a pauta no calendario em estado rascunho.
+   estado: solicitacoes.json = 0 registros.
+
+P6 PAUTA
+   script: ~/.hermes/skills/iara-calendario/scripts/calendario.py
+   transicoes: rascunho, revisao, aprovado, agendado, publicado,
+   reaproveitado, reprovado (terminal). Uma por vez; pulo de etapa e
+   recusado com exit 2.
+   estado: calendario.json = 0 registros.
+
+P7 REVISAO
+   script: ~/.hermes/skills/iara-revisao/scripts/revisar.py
+   5 eixos com status ok/alerta/falha; falha bloqueia.
+   estado: revisoes.json = 0 registros.
+
+P8 APROVACAO (a trava humana)
+   script: ~/.hermes/skills/iara-aprovacao/scripts/registrar-aprovacao.py
+   solicitacao grava em rascunho e devolve aprovado=false;
+   --acao aprovar exige nome de gente + hash hex de 32+ caracteres;
+   consulta o bloqueio institucional antes (peca bloqueada = exit 3);
+   PII crua = exit 4.
+   estado: aprovacoes.json = 0 registros. A trava existe no codigo e
+   nunca foi exercida em producao.
+
+P9 PUBLICACAO
+   quem faz: o setor (PLUMA, hoje). A IAra nao publica - SOUL secao 5.
+   estado: nenhum canal ligado ao profile iara (1 chave em .env, so
+   DEEPSEEK_API_KEY).
+
+P10 LOG DE PUBLICACAO (a prova)
+   script: ~/.hermes/skills/iara-log-publicacao/scripts/log-publicacao.py
+   grava peca_id, aprovador, canal, url, hora e hash conferido;
+   hash divergente = exit 5.
+   estado: publicacoes.json = 0 registros.
+
+P11 METRICA
+   script: ~/.hermes/skills/iara-metrica/scripts/coletar.py
+   D+1 e D+7, origem manual, aguardando_coleta_real=true, sem rede.
+   estado: metricas.json = 0 registros.
+
+P12 RELATORIO
+   script: ~/.hermes/skills/iara-relatorio/scripts/relatar.py
+   fecha por canal e por periodo com dado gravado; sem dado sai "sem
+   dado", nunca zero inventado.
+   estado: relatorios.json = 0 registros.
+
+P13 PERSISTENCIA (transversal a P5..P12)
+   iara-adapter/iara_adapter.py decide local ou supabase por config.json.
+   storage hoje: "local" (config.json, 37 B, {"storage": "local",
+   "version": "1"}).
+
+OBSERVADO: descricoes e scripts das 10 skills; contagem dos JSON.
+INFERENCIA: o fluxo tem 13 passos desenhados e 0 execucoes registradas.
+O gargalo nao e codigo: e que os passos P7 a P12 nunca foram chamados
+porque nenhuma peca chegou a existir para ser revisada e aprovada.
+
+
+==========================================================================
+ITEM 6 - OS 12 SETORES E A SAIDA JSON
+==========================================================================
+6.1 Os 12 setores (fonte: iara-triagem-setorial, secao 1)
+  1 marketing .............. campanha, posicionamento, oferta, metas.
+     saida: plano/briefing.
+  2 social-media ........... falar PARA a rede: post, story, reels,
+     comentario publico. saida: publicacao no canal.
+  3 gestao-redes ........... saude das contas: acesso, token, queda,
+     bloqueio, senha. saida: canal operante ou pendencia de acesso.
+  4 atendimento ............ falar COM uma pessoa: DM, duvida, troca,
+     reclamacao, orcamento. saida: resposta 1:1.
+  5 conteudo-estatico ...... card, cartaz, capa, banner, carrossel.
+     saida: imagem ou PDF final.
+  6 audiovisual ............ video, corte, reels, motion, narracao,
+     transcricao. saida: arquivo de video/audio.
+  7 analytics .............. alcance, engajamento, funil, comparativo.
+     saida: numero ou relatorio.
+  8 calendario-editorial ... decidir O QUE e QUANDO publicar, grade do
+     mes. saida: calendario/pauta.
+  9 radar-noticias ......... captar o que acontece fora: noticia,
+     tendencia, concorrente. saida: lista de achados ou dossie bruto.
+  10 escuta-comunitaria .... o que a comunidade fala, clima, sinal de
+     crise. saida: leitura de clima com evidencia.
+  11 memoria-institucional . posicionamento, historico, decisao que nao
+     pode ser esquecida. saida: registro institucional.
+  12 central-solicitacoes .. receber, registrar e rotear pedido que
+     chega. saida: pedido protocolado e roteado.
+
+  Nota medida: a skill registra que o envelope da Fase 1 falava em "10
+  setores" mas listava 12 nomes; a lista nominal virou canonica.
+
+6.2 As tres fronteiras (regra de desempate)
+  social-media x atendimento: falar PARA a rede = social-media; falar
+     COM uma pessoa = atendimento.
+  calendario-editorial x central-solicitacoes: decidir o que e quando =
+     editorial; receber e rotear o que chega = central.
+  radar-noticias x marketing: captar o que acontece fora = radar;
+     decidir o que fazer com o achado = marketing.
+
+6.3 Saida JSON do ticket (formato do SOUL, secao 4)
+  {"task_id":"<id>",
+   "setor":"<um dos 12>",
+   "skill":"iara-referencia-por-caminho",
+   "referencia":{"skill_de_destino":"<skill>",
+                 "caminho":"<caminho absoluto>"},
+   "status":"success",
+   "verification":{"command":"iara -z \"<pedido>\"","exit_code":0,
+                   "passed":true},
+   "pendencies":[],
+   "next_action":"<uma linha>"}
+
+  Variantes de status medidas na documentacao: success e
+  needs_instruction (quando falta skill obrigatoria, com pendencies).
+  O ticket nunca carrega o conteudo produzido: carrega o caminho.
+
+OBSERVADO: leitura das secoes 1, 2, 3, 4 e 5 do SKILL.md de triagem
+(140 linhas) e do SOUL.md (secao 4).
+INFERENCIA: 12 setores para 5 skills de producao citadas como destino
+tipico no proprio mapa (pluma-marketing, pluma-pexinxavel, pluma-video,
+cartazes-estaticos, artes-de-campanha). Ha mais setor do que destino
+testado: 7 setores apontam para fluxo que nunca rodou.
+
+
+==========================================================================
+ITEM 7 - DADOS EM IARA-DATA (cada JSON, tamanho, registros reais)
+==========================================================================
+Pasta: /home/anaobranca/.hermes/iara-data  (50 MB, 19 JSON).
+Contagem feita por json.load em cada arquivo, nao por estimativa.
+
+  arquivo                     bytes   registros reais   conteudo
+  --------------------------- -------  ----------------  ------------------
+  config.json                    37   3 chaves          storage=local,
+                                                          version=1
+  aprovacoes.json                 3   0                 lista vazia
+  atendimentos.json               2   0                 lista vazia
+  biblioteca.json                 3   0                 lista vazia
+  calendario.json                 3   0                 lista vazia
+  campanhas.json                  2   0                 lista vazia
+  dossies.json                    3   0                 lista vazia
+  escuta.json                     2   0                 lista vazia
+  faq.json                     1163   3                 FAQ escrita a mao
+                                                          (cursos, eventos,
+                                                          doacao)
+  institucional.json              3   0                 lista vazia
+  metricas.json                   3   0                 lista vazia
+  mistos.json                     3   0                 lista vazia
+  pautas.json                     2   0                 lista vazia
+  publicacoes.json                3   0                 lista vazia
+  relatorios.json                 3   0                 lista vazia
+  revisoes.json                   3   0                 lista vazia
+  solicitacoes.json               2   0                 lista vazia
+  _build/_sel.json            10947   30                selecao de PDFs
+                                                          com URL e resumo
+  _build/_dl.json              2070   7                 PDFs de fato
+                                                          baixados
+
+  Total de registros reais na pasta: 40 (3 FAQ + 30 selecao + 7 downloads).
+  Total de registros de governanca (fluxo): 0.
+
+  Provas de integridade:
+  - md5 dos vazios: 58e0494c...bb9 para "[]\n" (3 B) e 57d1d4f3...e4d
+    para "[]" (2 B). Todos os 16 arquivos de dados batem nesses dois
+    hashes, ou seja, sao literalmente listas vazias, nao JSON corrompido.
+  - faq.json: 85006950...a02.
+  - find -newermt '2026-11-18 00:00' = vazio: nada em iara-data foi
+    tocado hoje.
+
+  Pastas de apoio (conteudo, nao registro):
+  - clipping/ 5 arquivos .txt (3 noticias, 2 posts), 98 a 262 B.
+  - escuta/ 1 arquivo lote-teste.txt (361 B).
+  - fontes/ 2 arquivos exemplo (1089 e 1096 B).
+  - verificacoes/ 1 suite iara-mapa-mental.tests.mjs (8468 B).
+  - IARA-banco-de-dados/ 50 MB, 7 PDFs (ver item 8).
+
+OBSERVADO: stat, wc -l, json.load e md5sum por arquivo.
+INFERENCIA: os 14 JSON vazios nao sao falha de leitura: sao o estado de
+nascimento (todos com mtime 05/11 20:43) e confirmam que o fluxo nunca
+gravou um evento. Os unicos dados com significado sao os 3 de FAQ.
+
+
+==========================================================================
+ITEM 8 - DESIGN ETNIAS E ACERVO
+==========================================================================
+8.1 Design kit (medido)
+  Pasta: ~/.hermes/profiles/iara/design-kit  (9,4 MB, 15 arquivos)
+  - etnias/DESIGN.md ................................ 4617 B
+  - carrossel-karuan/karuan-01..04.jpg ............... 4 JPG, 534 KB
+  - carrossel-opy/etnias-opy-01..04.jpg ............. 4 JPG, 550 KB
+  - kits/kit-design-etnias-{cobre,escuro,marrom,
+    terracota}.jpg ................................... 4 JPG, 785 KB
+  - video/video-kit-30s.mp4 ......................... 3359318 B
+  - video/video-kit-45s-karuan.mp4 .................. 4539198 B
+
+8.2 Skill de design
+  - Acervo: creative/iara-design-etnias/SKILL.md (5151 B) + 1 reference
+    (references/video-kit-volito.md, 2969 B).
+  - Profile: iara-design-etnias/SKILL.md (4617 B), sem assets.
+  - As duas copias NAO sao identicas (5151 contra 4617 B): divergencia
+    medida hoje, nao estimada.
+  - Conteudo declarado: 4 kits de cor (#120D08, #2E251B, #C58B56,
+    #B84A27), regra do logo, tipografia Archivo Black + Inter, pecas
+    aprovadas e geradores.
+
+8.3 Acervo (o que tem valor fora do fluxo)
+  - Banco de PDFs: 50 MB, 7 PDFs em 10 pastas de tema:
+      02-culturas-indigenas ......... 1 PDF  1310336 B (Krenak)
+      03-linguas-indigenas .......... 1 PDF  8936012 B (Guarani Mbya)
+      05-direitos-territoriais ...... 2 PDF  985912 + 6494202 B
+      07-cidadania-e-registro-civil . 1 PDF 10895163 B
+      08-tecnologia-e-inclusao ...... 1 PDF 12607309 B (CERT.br)
+      10-materiais-didaticos ........ 1 PDF 10924334 B (UFAM)
+      01, 04, 06, 09 ................ 0 PDF (pastas de tema vazias)
+  - Indice de selecao: _build/_sel.json (30 itens) e _dl.json (7 itens),
+    com URL de origem.
+  - Mapa mental: iara-mapa-mental.html (54751 B) + suite de teste
+    (8468 B).
+  - Pesquisa do banco: pesquisa-banco-dados-iara.md (15309 B) e .docx
+    (46126 B).
+  - Aula: Hermes/Relatorios/iara-aula-2026-11-08, 52 MB, 22 arquivos
+    (aula-iara-16x9.mp4 32917334 B, 3 GIFs, slides, roteiro.json).
+  - Referencia de voz: NAO ENCONTRADO. O relatorio de 16/11 registrava
+    ~/tmp-etnias/ref-karuan.wav (4,4 MB); hoje `find /home/anaobranca
+    -name '*karuan*'` devolve 8 scripts narrar-kit-karuan-*.py, 1 script
+    post-etnias-karuan.py e 4 JPG do carrossel - nenhum .wav.
+
+OBSERVADO: find -printf, du -sh, stat e busca por nome.
+INFERENCIA: o acervo (50 MB de PDF + 9,4 MB de kit + 52 MB de aula) vale
+mais que o fluxo. E o que o item 1 de 16/11 chamou de "preservar antes de
+desmontar". A ausencia do ref-karuan.wav e perda provavel, nao confirmada
+por esta medicao (pode estar fora do alcance do find).
+
+
+==========================================================================
+ITEM 9 - ESTADO DO TRANSPLANTE DE GOVERNANCA PARA O P.L.U.M.A.
+==========================================================================
+9.1 O que JA foi copiado (medido hoje, 18/11)
+  Skills (10 de 10, com scripts):
+    pluma-adapter ........ pluma_adapter.py  (DADOS aponta, linha 35, para
+                           ~/Hermes/Pexinxavel/P.L.U.M.A/Data/governanca)
+    pluma-aprovacao ...... registrar-aprovacao.py
+    pluma-revisao ........ revisar.py
+    pluma-log-publicacao . log-publicacao.py + variante supabase
+    pluma-metrica ........ coletar.py
+    pluma-relatorio ...... relatar.py
+    pluma-calendario ..... calendario.py
+    pluma-solicitacao .... solicitar.py
+    pluma-biblioteca ..... biblioteca.py
+    pluma-triagem-setorial (mapa reescrito para 8 setores do brecho)
+  Caminhos: 18 pluma-* no acervo geral, 14 em profiles/pluma/skills,
+  18 em profiles/impl/skills.
+  Dados: Data/governanca com 9 JSON (config + 8 de dados), todos 0
+  registro, mtime 16/11 18:47 a 18:49.
+  Teste: teste-transplante-pluma-2026-11-16.json (6565 B), 10 de 10
+  casos aprovados segundo o Anexo A do relatorio de 16/11.
+  Desacoplamento: grep -rln 'iara' em pluma-*/SKILL.md e scripts devolve
+  1 arquivo (pluma-misto/SKILL.md, linha 18, apenas a nota historica
+  "Origem: transplantada da iara-misto"). Zero dependencia funcional.
+  Backup: backup-pluma-2026-11-16 com 4 tar.gz; `md5sum -c
+  CHECKSUMS.md5` hoje devolveu OK nos 4.
+
+9.2 O que FALTA
+  a) pluma-bloqueio NAO EXISTE. Medido: ls nao acha em nenhum profile, e
+     pluma_adapter.py (linhas 142 a 150) devolve "bloqueio_ausente" e
+     segue em frente. Consequencia: peca institucional do brecho entra em
+     aprovacao sem trava. Nao derruba nada, mas e um aviso, nao um
+     bloqueio.
+  b) pluma-institucional nao foi transplantada (por decisao: e a unica
+     das 10 que dependia de skill do etnias). Sem ela, autorizacao de
+     imagem nao e conferida no PLUMA.
+  c) A decisao (a) continua em aberto: etnias.site continua? Ela libera o
+     passo 4 (apagar ou arquivar as 19 skills iara-*).
+  d) Desmonte nao comecou: atalho ~/.local/bin/iara existe (63 B),
+     profile iara existe (75 MB), iara-data existe (50 MB), 19 skills no
+     acervo. Passos 3, 5, 6 e 7 do item 7 de 16/11 nao rodaram.
+
+9.3 Quem faz o que
+  - Decisao (a): a dona (Vytorya). Ninguem mais pode fechar.
+  - Criar pluma-bloqueio: sessao de implementacao com autorizacao dela;
+    e copia de iara-institucional/scripts/institucional.py com namespace
+    pluma, mais o teste de exit 3 no pluma-aprovacao.
+  - Executar o desmonte: sessao com envelope dela; hoje nada foi movido.
+  - Transplante de codigo (feito): sessao de 16/11, 18:47 a 18:55.
+
+OBSERVADO: ls, grep, stat, md5sum -c, leitura das linhas 35 e 137-158 do
+pluma_adapter.py e das linhas 61-68 do pluma-aprovacao/SKILL.md.
+INFERENCIA: o transplante esta 10 de 10 em codigo e 8 de 10 em trava
+(faltam bloqueio institucional e autorizacao de imagem). O que impede o
+PLUMA de herdar o risco nao e a falta de skill: e o buraco do bloqueio.
+
+
+==========================================================================
+ITEM 10 - TRAVAS E REGRAS DE OURO
+==========================================================================
+10.1 Autorizacao de imagem (iara-institucional)
+  - Cada ID de imagem e procurado em biblioteca.json no campo
+    autorizacao {autor, tipo, documento}.
+  - Ausente, vazia ou incompleta = bloqueado: true, motivo
+    "imagem_sem_autorizacao", com a lista de problemas por ID.
+  - Frase literal da skill: "Nao existe autorizacao presumida."
+  - Autorizacao "revogada" e BLOQUEIO, nao aviso.
+  - verificar_autorizacao com lista vazia e recusado (nada a verificar
+    nao e aprovacao).
+
+10.2 Bloqueio institucional (iara-institucional + iara-aprovacao)
+  - 8 tipos que disparam classificacao institucional: nota_publica,
+    posicionamento, denuncia, crise, ameaca, violencia, territorio,
+    judicial.
+  - Peca institucional exige aprovador institucional NOMINAL
+    (registrar_aprovador_institucional) antes de sair de rascunho.
+  - A aprovacao consulta o bloqueio: peca bloqueada nao transiciona para
+    aprovado, exit 3, mesmo que a solicitacao tenha sido aberta antes da
+    classificacao.
+  - Exit 0 inclui bloqueado: true - bloqueio e resultado, nao erro.
+
+10.3 Aprovacao humana (iara-aprovacao)
+  - aprovado=true SOMENTE com: nome de aprovador nao vazio, hash hex de
+    32+ caracteres, e chamada explicita --acao aprovar.
+  - "eu" e "teste" so passam com --teste.
+  - Solicitacao nasce em rascunho com aprovado=false. Aprovacao que nasce
+    verdadeira nao e aprovacao, e enfeite (frase da skill).
+  - Ciclo: rascunho, revisao, aprovado, agendado, publicado. Publicado
+    nao volta.
+
+10.4 Outras travas de codigo (exit codes medidos nas skills)
+  - 2 entrada invalida (aprovador vazio, hash invalido, canal errado,
+    pulo de etapa no calendario).
+  - 3 bloqueio institucional.
+  - 4 PII crua (telefone, email, CPF) e solicitacao nao encontrada.
+  - 5 hash divergente no log e storage=supabase sem modulo.
+  - IAra nao publica, nao instala, nao envia mensagem, nao copia skill.
+
+OBSERVADO: grep e leitura das secoes 1 a 4 de iara-institucional e
+iara-aprovacao.
+INFERENCIA: a trava mais forte do sistema (aprovacao nominal com hash) e
+a que nunca foi usada: 0 registros. Trava nao exercitada e trava nao
+provada em producao, mesmo com codigo correto.
+
+
+==========================================================================
+ITEM 11 - ESTADO REAL MEDIDO HOJE (ls/du/wc, sem estimar)
+==========================================================================
+11.1 Disco e volumes
+  df -h /home .......... /dev/vdb 36G, 29G usados, 7,1G livres, 80%
+  du -sh profiles/iara . 75M
+    bin ................ 45M
+    design-kit ......... 9,4M
+    state.db ........... 9,1M   (+ state.db-wal 2,5M)
+    models_dev_cache ... 5,7M
+    sessions ........... 2,7M
+    skills ............. 412K
+    logs ............... 408K
+    cache .............. 384K
+  du -sh iara-data ..... 50M  (49M sao IARA-banco-de-dados)
+  du -sh backup-pluma .. 19M  (4 tar.gz, md5 conferido hoje)
+  Soma iara (profile + dados): 125M.
+
+11.2 Contagens
+  hermes profile list ......... 9 profiles, iara ativo, gateway running
+  SKILL.md no profile iara .... 15 (14 ativos + 1 em .archive)
+  pastas iara-* no acervo ..... 19 (18 + iara-design-etnias)
+  scripts .py em iara-*/ ...... 17
+  SKILL.md pluma-* ............ 18 acervo / 14 profile pluma / 18 impl
+  JSON no iara-data ........... 19 (17 na raiz + 2 em _build)
+  registros de governanca ..... 0
+  sessoes no state.db ......... 10
+  mensagens no state.db ....... 531
+  jobs de cron ................ 0 (sem jobs.json; executions 0 linhas)
+  PDFs no acervo .............. 7, em 6 das 10 pastas de tema
+  arquivos no design-kit ...... 15
+  arquivos na aula ............ 22 (52 MB)
+
+11.3 Estado dos componentes (cada um com a prova)
+  wrapper iara ................ existe, 63 B, mtime 05/11 16:53
+  SOUL.md ..................... 3176 B, mtime 05/11 16:54
+  config do adapter ........... storage=local, version=1, 37 B
+  ticker de cron da iara ...... vivo: heartbeat 18/11 19:58
+  iara-data tocado hoje ....... NAO (find -newermt = vazio)
+  backup 16/11 ................ integro (4 OK no md5sum -c)
+  credencial de canal ......... nenhuma (1 chave no .env do profile)
+  meta-etnias.json ............ 102 B, 5 campos, 0 preenchidos
+
+11.4 O que NAO MEDIDO hoje
+  - Nuvemshop, Enjoei, Shopee, YouTube, LinkedIn: NAO MEDIDO (o ultimo
+    registro de Nuvemshop e de 29/09, com token invalido).
+  - Gateway WhatsApp: NAO MEDIDO (o relatorio de 16/11 mediu connected).
+  - Instagram via Composio: NAO MEDIDO hoje.
+  - Conteudo do RELATORIO-FLUXO-PLUMA-2026-11-18.txt: NAO LIDO.
+  - Integridade dos 7 PDFs por md5: NAO MEDIDO hoje (medido em 16/11).
+  - Licenca de cada PDF: NAO MEDIDO (classificacao por origem, 16/11).
+
+OBSERVADO: todos os numeros acima vem de du, df, find, wc, stat e das
+consultas SQLite/JSON citadas.
+INFERENCIA: 125 MB e o custo de manter a IAra viva sem uso. E o numero
+que o desmonte devolveria, menos os 111 MB de acervo que valem preservar.
+
+
+==========================================================================
+ITEM 12 - BLOQUEIOS x PENDENCIAS COM DONO
+==========================================================================
+BLOQUEIO = impede um passo agora. PENDENCIA = nao impede, mas esta aberta.
+
+12.1 BLOQUEIOS
+  B1 Decisao (a): etnias.site continua?
+     prova: item 1.3 e Anexo A.4 do relatorio de 16/11; hoje nada mudou.
+     bloqueia: passo 4 do desmonte (apagar ou arquivar as 19 iara-*).
+     dono: Vytorya (dona). Ninguem mais pode fechar.
+  B2 pluma-bloqueio inexistente
+     prova: ls nao acha a pasta; pluma_adapter.py linhas 142-150
+     devolvem "bloqueio_ausente" e liberam.
+     bloqueia: a garantia de que peca institucional nao passa sem
+     aprovador no PLUMA.
+     dono: sessao de implementacao, com autorizacao da dona.
+  B3 Nenhum canal ligado ao profile iara
+     prova: profiles/iara/.env com 1 chave (DEEPSEEK_API_KEY);
+     meta-etnias.json com 0 de 5 campos preenchidos.
+     bloqueia: qualquer passo P9 (publicacao) feito pela IAra.
+     dono: dona / operacao (decisao de ligar ou nao canal).
+  B4 Trava humana nunca exercida
+     prova: aprovacoes.json, publicacoes.json, revisoes.json,
+     calendario.json, solicitacoes.json = 0 registros cada.
+     bloqueia: afirmar que a aprovacao funciona em producao. O codigo
+     passa em teste; o processo nunca rodou.
+     dono: dona, ao decidir se a IAra volta a operar ou se o fluxo morre.
+
+12.2 PENDENCIAS
+  P1 ref-karuan.wav ausente (4,4 MB segundo o relatorio de 16/11).
+     prova: find por '*karuan*' nao devolve .wav.
+     dono: dona (informar se foi movido) / esta medicao (NAO MEDIDO fora
+     do alcance do find).
+  P2 iara-design-etnias divergente entre profile (4617 B) e acervo
+     (5151 B). Qual e a fonte da verdade nao esta escrito em lugar
+     nenhum.
+     dono: dona, ao decidir preservar o kit.
+  P3 4 das 10 pastas de tema do acervo estao vazias (01, 04, 06, 09).
+     prova: find -name '*.pdf' por pasta = 0.
+     dono: dona, se quiser completar o acervo.
+  P4 Zero cron no profile, enquanto o ticker segue rodando (heartbeat
+     18/11 19:58). O relatorio de 16/11 falava em 18 crons pausados.
+     dono: dona (decisao de reativar ou nao).
+  P5 Disco caiu de 8,1 GB para 7,1 GB livres em 2 dias (80% usado).
+     dono: dona / operacao. Nao e bloqueio do fluxo, e risco de host.
+  P6 LinkedIn fora do escopo desde 16/11 (0 conta, 0 skill, 0 script).
+     dono: decisao ja tomada (nao); fica registrado como fora.
+
+12.3 O que este relatorio NAO fez
+  - nao apagou, nao moveu, nao publicou, nao instalou;
+  - nao executou o desmonte nem qualquer script das skills;
+  - nao leu valor de chave, token ou senha;
+  - nao testou canal externo (NAO MEDIDO, item 11.4).
+
+==========================================================================
+Fim. I.T.A. - Inteligencia de Triagem Agentica.
+Medido em 18/11/2026, 19:57 as 19:59, horario local.
+==========================================================================

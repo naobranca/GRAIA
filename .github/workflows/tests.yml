@@ -1,0 +1,51 @@
+# Testes de contrato da IAra.
+#
+# Roda a suite que prova as travas: forma do ticket de triagem, pulo de etapa no
+# calendario (exit 2) e aprovacao sem peca_hash (exit 2).
+#
+# SEM credencial: este workflow nao usa secret, token nem chave de API. Se um dia
+# precisar de variavel, ela entra como GitHub Secret - nunca escrita aqui.
+
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contrato:
+    name: testes de contrato (py3.10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Instalar pytest (make test tem fallback nativo)
+        run: python -m pip install --disable-pip-version-check --quiet pytest
+
+      - name: Rodar testes de contrato
+        run: make test
+
+      - name: Conferir integridade (avisa se CHECKSUMS nao vier no checkout)
+        run: make check
+
+      - name: Conferir que nenhum segredo entrou no diff
+        run: |
+          padroes='sk-[A-Za-z0-9]{16,}|BEGIN [A-Z]+ PRIVATE KEY|Bearer [A-Za-z0-9._-]{20,}'
+          if git grep -nIE "$padroes" -- . ; then
+            echo "padrao de credencial encontrado no repositorio"
+            exit 1
+          fi
+          echo "nenhum padrao de credencial encontrado"
